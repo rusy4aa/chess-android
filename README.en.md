@@ -16,7 +16,8 @@ In English and Russian. No ads, no sign-up, no data collection.
 </p>
 
 <p align="center">
-<a href="#installation">How to install</a> · <a href="THIRD_PARTY.md">Third-party materials and licenses</a>
+<a href="#installation">How to install</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="CHANGELOG.md">Changelog</a><br>
+<a href="https://github.com/rusy4aa/chess-android/issues">Report a bug</a> · <a href="THIRD_PARTY.md">Third-party materials and licenses</a>
 </p>
 
 <p align="center">

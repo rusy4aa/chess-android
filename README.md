@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-<a href="#установка">Как установить</a> · <a href="THIRD_PARTY.md">Чужие материалы и лицензии</a>
+<a href="#установка">Как установить</a> · <a href="ARCHITECTURE.md">Как устроена игра</a> · <a href="CHANGELOG.md">История версий</a><br>
+<a href="https://github.com/rusy4aa/chess-android/issues">Сообщить об ошибке</a> · <a href="THIRD_PARTY.md">Чужие материалы и лицензии</a>
 </p>
 
 <p align="center">
