@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Имя под значком и название виджета Android берёт по языку телефона: русские строки в values-ru, остальным английские -->
+    <string name="app_name">Chess</string>
+    <string name="widget">Daily puzzle</string>
+    <color name="ink">#21161A</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">#21161A</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

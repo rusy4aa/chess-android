@@ -1,0 +1,28 @@
+# Ключ подписи и пароль: никогда не публиковать
+keystore/
+*.keystore
+*.jks
+*.p12
+*.pfx
+pass.txt
+
+# Инструменты сборки и исходные базы: большие, скачиваются отдельно
+sdk/
+source/
+node_modules/
+
+# Результаты сборки. APK прикладывается к выпуску, а не хранится в репозитории
+build/
+*.apk
+*.aab
+*.idsig
+
+# Рабочие копии и личное
+backup/
+preview/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
