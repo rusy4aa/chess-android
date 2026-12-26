@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-<a href="../../releases/latest"><img src="screenshots/en/download.png" width="420" alt="Download APK. Android 8.0 or later, 2 MB"></a>
+<a href="https://github.com/rusy4aa/chess-android/releases/download/v1.0/shahmaty-1.0.apk"><img src="screenshots/en/download.png" width="420" alt="Download APK. Android 8.0 or later, 2 MB"></a>
 </p>
 
 <p align="center">
