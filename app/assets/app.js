@@ -6,7 +6,7 @@ const of = (a, b) => T('{a} из {b}', { a, b });
 const onDay = d => new Date(d).toLocaleDateString(I18N.lang, { day: 'numeric', month: 'long' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const DEV = 'rusy4aa', VERSION = '1.2';
+const DEV = 'rusy4aa', VERSION = '1.2.1';
 
 // ── Состояние ────────────────────────────────────────────
 // Партии лежат отдельно: их много, а остальное сохраняется после каждого хода
