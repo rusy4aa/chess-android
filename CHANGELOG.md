@@ -1,5 +1,23 @@
 # История версий / Changelog
 
+## 1.2 · 27.12.2026
+
+[Код](https://github.com/rusy4aa/chess-android/tree/v1.2) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.2)
+
+- Игра сообщает о новой версии. Для этого ей нужен интернет, проверку можно выключить.
+- Сценка с королями в конце партии: своя для победы, поражения и ничьей.
+- Новые анимации «Сильного» и «Бриллианта», «Единственный» стал короче.
+- Новые фигуры «Стражи».
+
+---
+
+[Code](https://github.com/rusy4aa/chess-android/tree/v1.2) · [Files](https://github.com/rusy4aa/chess-android/releases/tag/v1.2)
+
+- The game tells you about new versions. It needs internet for that, and you can turn the check off.
+- A scene with the kings ends each game, different for a win, a loss and a draw.
+- New Great and Brilliant animations, and a shorter Forced one.
+- New Guard pieces.
+
 ## 1.1 · 27.12.2026
 
 Исходный код: метка [v1.1](https://github.com/rusy4aa/chess-android/tree/v1.1), файлы: [страница выпуска](https://github.com/rusy4aa/chess-android/releases/tag/v1.1).

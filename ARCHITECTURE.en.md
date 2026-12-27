@@ -2,7 +2,9 @@
 
 # How the game works
 
-The interface is written in HTML, CSS and JavaScript with no libraries and runs in a WebView. A small Java shell around it serves the files, keeps a second copy of the progress, and shows reminders and the widget. Moves are calculated by Stockfish compiled to WebAssembly. Everything ships inside the APK, and the app does not request internet access.
+The screens are written in HTML, CSS and JavaScript with no libraries and run in a WebView. A small Java shell around them serves the files, keeps a second copy of the progress, and shows reminders and the widget. Moves are calculated by Stockfish compiled to WebAssembly.
+
+Everything you need to play is inside the APK. The game goes online only to look up the latest version number on GitHub.
 
 ```mermaid
 flowchart TB
@@ -10,6 +12,7 @@ flowchart TB
     Screen["Screen<br>the only activity"]
     Invite["Invite<br>reminders"]
     Widget["DailyWidget<br>daily puzzle widget"]
+    Update["Update<br>new version check"]
     Files[("App files<br>second copy of progress")]
   end
   subgraph web["WebView, JavaScript"]
@@ -19,11 +22,14 @@ flowchart TB
     Engine["engine.js<br>request queue"]
   end
   Worker["Web Worker<br>Stockfish.js, WebAssembly"]
+  GitHub(["GitHub<br>latest version number"])
   Screen -- "page from assets" --> UI
   UI -- "Phone object" --> Screen
   Screen --> Files
   Screen --> Invite
   Screen --> Widget
+  Screen --> Update
+  Update -- "at most once a day" --> GitHub
   UI --> Logic
   UI --> Store
   UI --> Engine
@@ -39,15 +45,18 @@ The code is in `app/java/kz/rusya/chess`.
 | `Screen.java` | The only activity: WebView, file serving, the `Phone` bridge, system bar colours, an icon to match the theme |
 | `Invite.java` | Invitations to play at a random time within the window the player chose, up to three a day |
 | `DailyWidget.java` | The daily puzzle widget. The game hands it puzzles for 30 days ahead, so it changes even if the app is not opened |
+| `Update.java` | The new version check. The only place where the game goes online |
 | `Words.java` | Language for reminders and the widget |
 
-**The page.** The address `https://chess.app.local/` exists only inside the app. `Screen` intercepts requests to it and serves files from `assets`. With a `file://` address the WebView would not load the engine and the data. Navigation to any other address inside the WebView is blocked.
+**The page.** The address `https://chess.app.local/` exists only inside the app. `Screen` intercepts requests to it and serves files from `assets`. With a `file://` address the WebView would not load the engine and the data. The page itself never goes online: network loading is off in the WebView, and navigation to any other address is blocked.
 
-**The bridge.** The page calls methods of the `Phone` object: save or open a file, write the second copy of the progress, set up reminders, update the widget, keep the screen on during a game. In return the shell calls functions of the page, such as `onBack`, `onAway` and `onFile`. In a regular browser there is no `Phone` object and the game runs without these features, which is how the tests run it.
+**The bridge.** The page calls methods of the `Phone` object: save or open a file, write the second copy of the progress, set up reminders, update the widget, check for a new version, keep the screen on during a game. In return the shell calls functions of the page, such as `onBack`, `onAway`, `onFile` and `onUpdate`. In a regular browser there is no `Phone` object and the game runs without these features, which is how the tests run it.
 
 **Low memory.** If the system kills the WebView process, `Screen` creates a new one and takes the player back to the game.
 
-**Permissions.** Vibration, notifications, and start after reboot to restore reminders.
+**New version check.** `Update` asks GitHub for the latest release and compares version numbers. The request names neither the player nor the phone model. From the answer the game reads the version number and up to three lines about what's new. The Update button opens the release page in a browser. Its address is written in the code and never taken from the answer. With no connection the game works as usual.
+
+**Permissions.** Internet for the new version check, vibration, notifications, and start after reboot to restore reminders.
 
 ## JavaScript page
 
@@ -61,6 +70,7 @@ The code is in `app/assets`. There is no bundler: `index.html` loads the files i
 | `engine.js` | Talking to the engine |
 | `app.js`, `more.js` | Screens, the game itself, saving progress |
 | `board.js`, `marks.js`, `feel.js` | The board, review animations, move feedback |
+| `final.js` | The scene with the kings in the game result window |
 | `themes.js`, `scenes.js`, `pieces.js` | Themes, backgrounds and pieces drawn in code |
 | `i18n.js`, `lang.js`, `en-*.js` | Language. The Russian string is the key, English strings are in dictionaries |
 | `start.js` | Startup: loads puzzles, openings and lessons, then the engine |
@@ -81,7 +91,7 @@ Opponents rated 1320 and above use Stockfish's own strength limit (`UCI_Elo`), a
 
 ## Where progress is stored
 
-All data stays on the phone, and the game has no server of its own.
+Games and progress stay on the phone. The game has no server of its own.
 
 1. The main record is in `localStorage`: `chess.v1` with progress and settings, `chess.v1.games` with up to 500 recent games.
 2. A second copy goes to the app files `progress.json` and `games.json` through `AtomicFile`: if a write is interrupted, the previous file survives.
@@ -93,7 +103,7 @@ All data stays on the phone, and the game has no server of its own.
 
 ## Build and tests
 
-`build.ps1` builds the APK without Gradle: `aapt2`, `javac`, `d8`, `zipalign`, `apksigner`. The steps are in the [README](README.en.md), under “Building from source”.
+`build.ps1` builds the APK without Gradle: `aapt2`, `javac`, `d8`, `zipalign`, `apksigner`. The steps are in the [README](README.en.md), under “How to build it yourself”.
 
 ```
 node --test test/*.test.js

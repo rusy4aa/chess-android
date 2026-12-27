@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<img src="screenshots/en/cover.webp" width="100%" alt="Chess for Android. Offline, no ads">
+<img src="screenshots/en/cover.webp" width="100%" alt="Chess for Android. Play offline, no ads">
 </p>
 
 <p align="center">
@@ -11,13 +11,13 @@
 </p>
 
 <p align="center">
-Games against the computer, puzzles, lessons and a review of every game.<br>
-In English and Russian. No ads, no sign-up, no data collection.
+Play the computer or a friend, solve puzzles, review your games.<br>
+No ads, no sign-up.
 </p>
 
 <p align="center">
-<a href="#installation">How to install</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="CHANGELOG.md">What's new in 1.1</a><br>
-<a href="https://github.com/rusy4aa/chess-android/issues">Report a bug</a> · <a href="THIRD_PARTY.md">Third-party materials and licenses</a>
+<a href="#installation">How to install</a> · <a href="CHANGELOG.md">What's new in 1.2</a><br>
+<a href="https://github.com/rusy4aa/chess-android/issues">Report a bug</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="THIRD_PARTY.md">Licenses</a>
 </p>
 
 ## The game in 40 seconds
@@ -27,54 +27,40 @@ In English and Russian. No ads, no sign-up, no data collection.
 <sub>A recording of the real game</sub>
 </p>
 
-## Screens
+## What is in the game
 
 <p align="center">
-<img src="screenshots/en/1-partiya.webp" width="400" alt="Play screen and a game">
-<img src="screenshots/en/2-otchet.webp" width="400" alt="Game review and summary">
-<img src="screenshots/en/3-trener.webp" width="400" alt="Coach advice and a puzzle">
-<img src="screenshots/en/4-uroki.webp" width="400" alt="A lesson and the opening trainer">
+<img src="screenshots/en/soperniki.webp" width="400" alt="10 opponents, from 300 to 3000">
+<img src="screenshots/en/ocenki.webp" width="400" alt="Every move rated: Brilliant, Great, Blunder">
+<img src="screenshots/en/otchet.webp" width="400" alt="Game report: accuracy, graph and key moments">
+<img src="screenshots/en/trener.webp" width="400" alt="Coach advice: a move and the reason">
+<img src="screenshots/en/zadachi.webp" width="400" alt="6354 puzzles in 25 themes">
+<img src="screenshots/en/uroki.webp" width="400" alt="37 lessons, 26 opening lines and 10 endgames">
+<img src="screenshots/en/itog.webp" width="400" alt="A scene at the end: win, draw, loss">
+<img src="screenshots/en/figury.webp" width="400" alt="Piece sets: Silhouette, Samurai, Guard, Gothic">
+<img src="screenshots/en/temy.webp" width="400" alt="Themes: Charcoal, Rosewood, Midnight, Sky, Sand, Garden">
+<img src="screenshots/en/internet.webp" width="400" alt="The game works offline. Internet is only for checking for updates">
 </p>
 
-## Four piece sets
+## Internet
 
-<img src="screenshots/en/figury.webp" width="100%" alt="Piece sets: Silhouette, Samurai, Guard, Gothic">
-
-## Six themes
-
-<img src="screenshots/en/temy.webp" width="100%" alt="Themes: Rosewood, Charcoal, Sky, Sand, Garden, Midnight">
-
-## Features
-
-- **Opponents.** Nine, rated 300 to 3000, and one more that adapts to your rating. Two people can also play on one phone. Games can be timed or untimed.
-- **Game review.** Every move is rated and explained, with accuracy, a graph, key moments and weak spots. You can import your own game as PGN.
-- **Puzzles.** 6354 puzzles in 25 themes, a daily puzzle, a timed mode and practice on your mistakes.
-- **Learning.** 37 lessons, 26 lines in 12 openings and 10 endgame drills.
-- **Looks.** Six themes and four piece sets: Silhouette, Samurai, Guard and Gothic.
-- **More.** A home screen widget with the daily puzzle, reminders, and a backup of your progress to a file.
-
-App language: English or Russian. Choose it on first launch and change it later in the settings.
+You can play without it. It is only used to check for a new version, and you can turn that off in the settings. The game sends nothing about you.
 
 ## Installation
 
-You need Android 8.0 or later.
+1. [Download the APK](https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk) and open it on your phone.
+2. If Android asks, allow the installation.
 
-1. Download the `.apk` file from the [latest release](../../releases/latest).
-2. Open it on your phone. If Android asks, allow installation from this source.
-3. Tap Install.
-
-Install a new version over the old one without deleting it, and your progress will be kept. To be safe, make a backup first: Settings, More, Progress backup.
-
-The app does not request internet access. It only needs vibration, notifications, and starting after a reboot to restore reminders.
+You need Android 8.0 or later. Install updates over the old version to keep your progress.
 
 ## License
 
-The app's code is released under the [GNU GPL v3](LICENSE). The Stockfish.js engine is also under GPL v3. Other materials have their own terms, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+The code is open under the [GPL v3](LICENSE). Engine, puzzles, font and sounds: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 <details>
-<summary><b>Building from source</b></summary>
+<summary><b>How to build it yourself</b></summary>
 
-The interface is written in HTML, CSS and JavaScript without libraries and runs in a WebView inside a small Java shell. Gradle and Android Studio are not needed. The script is made for Windows and PowerShell.
+The screens are written in HTML, CSS and JavaScript without libraries, inside a small Java shell. You don't need Gradle or Android Studio. The build script runs on Windows, in PowerShell.
 
 1. Create an `sdk` folder next to `build.ps1`:
 
@@ -94,8 +80,8 @@ The interface is written in HTML, CSS and JavaScript without libraries and runs 
 3. In `build.ps1`, replace the value of `$print` with the SHA-256 fingerprint of your key, in lowercase and without colons. To see the fingerprint, run `keytool -list -v -keystore keystore\chess.keystore`.
 4. Run `powershell -ExecutionPolicy Bypass -File build.ps1`.
 
-Do not share the key or the password. An APK signed with your key will not install over a released version: the old one has to be removed first, together with its progress.
+Never share the key or the password. An APK signed with your key won't install over a version downloaded from here. You would have to remove that one first, along with its progress.
 
-Logic tests need Node.js: `node --test test/*.test.js`. The other files in `test` are browser scenarios for Playwright.
+The rules and logic tests run in Node.js: `node --test test/*.test.js`. The other files in `test` check the screens in a browser with Playwright.
 
 </details>
