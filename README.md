@@ -31,16 +31,16 @@
 ## Что есть в игре
 
 <p align="center">
-<img src="screenshots/soperniki.webp" width="400" alt="10 соперников, от 300 до 3000">
-<img src="screenshots/ocenki.webp" width="400" alt="Оценка каждого хода: «Бриллиант», «Сильный», «Зевок»">
-<img src="screenshots/otchet.webp" width="400" alt="Отчёт о партии: точность, график и ключевые моменты">
-<img src="screenshots/trener.webp" width="400" alt="Совет тренера: ход и объяснение">
-<img src="screenshots/zadachi.webp" width="400" alt="6354 задачи по 25 темам">
-<img src="screenshots/uroki.webp" width="400" alt="37 уроков, 26 вариантов дебютов и 10 эндшпилей">
-<img src="screenshots/itog.webp" width="400" alt="Сценка в конце партии: победа, ничья, поражение">
-<img src="screenshots/figury.webp" width="400" alt="Наборы фигур: «Силуэт», «Самурай», «Стража», «Готика»">
-<img src="screenshots/temy.webp" width="400" alt="Темы: «Уголь», «Палисандр», «Полночь», «Небо», «Песок», «Сад»">
-<img src="screenshots/internet.webp" width="400" alt="Игра работает без сети. Интернет нужен только для проверки обновлений">
+<img src="screenshots/soperniki.webp" width="375" alt="10 соперников, от 300 до 3000">
+<img src="screenshots/ocenki.webp" width="375" alt="Оценка каждого хода: «Бриллиант», «Сильный», «Зевок»">
+<img src="screenshots/otchet.webp" width="375" alt="Отчёт о партии: точность, график и ключевые моменты">
+<img src="screenshots/trener.webp" width="375" alt="Совет тренера: ход и объяснение">
+<img src="screenshots/zadachi.webp" width="375" alt="6354 задачи по 25 темам">
+<img src="screenshots/uroki.webp" width="375" alt="37 уроков, 26 вариантов дебютов и 10 эндшпилей">
+<img src="screenshots/itog.webp" width="375" alt="Сценка в конце партии: победа, ничья, поражение">
+<img src="screenshots/figury.webp" width="375" alt="Наборы фигур: «Силуэт», «Самурай», «Стража», «Готика»">
+<img src="screenshots/temy.webp" width="375" alt="Темы: «Уголь», «Палисандр», «Полночь», «Небо», «Песок», «Сад»">
+<img src="screenshots/internet.webp" width="375" alt="Игра работает без сети. Интернет нужен только для проверки обновлений">
 </p>
 
 ## Интернет

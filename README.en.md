@@ -30,16 +30,16 @@ No ads, no sign-up.
 ## What is in the game
 
 <p align="center">
-<img src="screenshots/en/soperniki.webp" width="400" alt="10 opponents, from 300 to 3000">
-<img src="screenshots/en/ocenki.webp" width="400" alt="Every move rated: Brilliant, Great, Blunder">
-<img src="screenshots/en/otchet.webp" width="400" alt="Game report: accuracy, graph and key moments">
-<img src="screenshots/en/trener.webp" width="400" alt="Coach advice: a move and the reason">
-<img src="screenshots/en/zadachi.webp" width="400" alt="6354 puzzles in 25 themes">
-<img src="screenshots/en/uroki.webp" width="400" alt="37 lessons, 26 opening lines and 10 endgames">
-<img src="screenshots/en/itog.webp" width="400" alt="A scene at the end: win, draw, loss">
-<img src="screenshots/en/figury.webp" width="400" alt="Piece sets: Silhouette, Samurai, Guard, Gothic">
-<img src="screenshots/en/temy.webp" width="400" alt="Themes: Charcoal, Rosewood, Midnight, Sky, Sand, Garden">
-<img src="screenshots/en/internet.webp" width="400" alt="The game works offline. Internet is only for checking for updates">
+<img src="screenshots/en/soperniki.webp" width="375" alt="10 opponents, from 300 to 3000">
+<img src="screenshots/en/ocenki.webp" width="375" alt="Every move rated: Brilliant, Great, Blunder">
+<img src="screenshots/en/otchet.webp" width="375" alt="Game report: accuracy, graph and key moments">
+<img src="screenshots/en/trener.webp" width="375" alt="Coach advice: a move and the reason">
+<img src="screenshots/en/zadachi.webp" width="375" alt="6354 puzzles in 25 themes">
+<img src="screenshots/en/uroki.webp" width="375" alt="37 lessons, 26 opening lines and 10 endgames">
+<img src="screenshots/en/itog.webp" width="375" alt="A scene at the end: win, draw, loss">
+<img src="screenshots/en/figury.webp" width="375" alt="Piece sets: Silhouette, Samurai, Guard, Gothic">
+<img src="screenshots/en/temy.webp" width="375" alt="Themes: Charcoal, Rosewood, Midnight, Sky, Sand, Garden">
+<img src="screenshots/en/internet.webp" width="375" alt="The game works offline. Internet is only for checking for updates">
 </p>
 
 ## Internet
