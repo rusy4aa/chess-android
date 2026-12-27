@@ -23,8 +23,8 @@ In English and Russian. No ads, no sign-up, no data collection.
 ## The game in 40 seconds
 
 <p align="center">
-<a href="screenshots/en/demo.mp4"><img src="screenshots/en/demo.webp" width="400" alt="Screen recording: choosing an opponent, coach advice, a brilliant move, the review, a puzzle and a lesson"></a><br>
-<sub>A recording of the real game. Tap it to open the video</sub>
+<img src="screenshots/en/demo.webp" width="400" alt="Screen recording: choosing an opponent, coach advice, a brilliant move, the review, a puzzle and a lesson"><br>
+<sub>A recording of the real game</sub>
 </p>
 
 ## Screens
