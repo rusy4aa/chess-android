@@ -16,7 +16,7 @@ No ads, no sign-up.
 </p>
 
 <p align="center">
-<a href="#installation">How to install</a> · <a href="CHANGELOG.md">What's new in 1.2</a><br>
+<a href="#installation">How to install</a> · <a href="CHANGELOG.md">What's new in 1.2.1</a><br>
 <a href="https://github.com/rusy4aa/chess-android/issues">Report a bug</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="THIRD_PARTY.md">Licenses</a>
 </p>
 

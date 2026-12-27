@@ -1,5 +1,17 @@
 # История версий / Changelog
 
+## 1.2.1 · 27.12.2026
+
+[Код](https://github.com/rusy4aa/chess-android/tree/v1.2.1) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.2.1)
+
+- Исправлено: на доске снова видны буквы, цифры, ходы фигуры и последний ход.
+
+---
+
+[Code](https://github.com/rusy4aa/chess-android/tree/v1.2.1) · [Files](https://github.com/rusy4aa/chess-android/releases/tag/v1.2.1)
+
+- Fixed: coordinates, legal moves and the last move show on the board again.
+
 ## 1.2 · 27.12.2026
 
 [Код](https://github.com/rusy4aa/chess-android/tree/v1.2) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.2)
