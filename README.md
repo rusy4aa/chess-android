@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/rusy4aa/chess-android/releases/download/v1.0/shahmaty-1.0.apk"><img src="screenshots/download.png" width="420" alt="Скачать APK. Android 8.0 и новее, 2 МБ"></a>
+<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/download.png" width="420" alt="Скачать APK. Android 8.0 и новее, 2 МБ"></a>
 </p>
 
 <p align="center">
@@ -17,23 +17,24 @@
 </p>
 
 <p align="center">
-<a href="#установка">Как установить</a> · <a href="ARCHITECTURE.md">Как устроена игра</a> · <a href="CHANGELOG.md">История версий</a><br>
+<a href="#установка">Как установить</a> · <a href="ARCHITECTURE.md">Как устроена игра</a> · <a href="CHANGELOG.md">Что нового в 1.1</a><br>
 <a href="https://github.com/rusy4aa/chess-android/issues">Сообщить об ошибке</a> · <a href="THIRD_PARTY.md">Чужие материалы и лицензии</a>
 </p>
 
-<p align="center">
-<img src="screenshots/3-razbor.webp" width="99%" alt="Разбор партии: блестящий ход, точность и ключевые моменты">
-</p>
+## Игра за 40 секунд
 
 <p align="center">
-<img src="screenshots/1-igrat.webp" width="49%" alt="Экран «Играть»: десять соперников">
-<img src="screenshots/2-sovet.webp" width="49%" alt="Партия: тренер советует ход стрелкой и объясняет его">
-<img src="screenshots/4-zadachi.webp" width="49%" alt="Задача: найдите лучший ход">
-<img src="screenshots/5-uroki.webp" width="49%" alt="Список уроков, пройдено 14 из 37">
+<a href="screenshots/demo.mp4"><img src="screenshots/demo.webp" width="400" alt="Запись экрана: выбор соперника, совет тренера, блестящий ход, отчёт, задача и урок"></a><br>
+<sub>Запись настоящей игры. Нажмите, чтобы открыть видео</sub>
 </p>
 
+## Экраны
+
 <p align="center">
-<img src="screenshots/6-dvizhenie.gif" width="99%" alt="Запись: заставка при запуске и мат на доске">
+<img src="screenshots/1-partiya.webp" width="400" alt="Экраны «Играть» и «Партия»">
+<img src="screenshots/2-otchet.webp" width="400" alt="Отчёт о партии и выводы">
+<img src="screenshots/3-trener.webp" width="400" alt="Совет тренера и задача">
+<img src="screenshots/4-uroki.webp" width="400" alt="Урок и тренажёр дебютов">
 </p>
 
 ## Четыре набора фигур

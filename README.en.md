@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/rusy4aa/chess-android/releases/download/v1.0/shahmaty-1.0.apk"><img src="screenshots/en/download.png" width="420" alt="Download APK. Android 8.0 or later, 2 MB"></a>
+<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/en/download.png" width="420" alt="Download APK. Android 8.0 or later, 2 MB"></a>
 </p>
 
 <p align="center">
@@ -16,23 +16,24 @@ In English and Russian. No ads, no sign-up, no data collection.
 </p>
 
 <p align="center">
-<a href="#installation">How to install</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="CHANGELOG.md">Changelog</a><br>
+<a href="#installation">How to install</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="CHANGELOG.md">What's new in 1.1</a><br>
 <a href="https://github.com/rusy4aa/chess-android/issues">Report a bug</a> · <a href="THIRD_PARTY.md">Third-party materials and licenses</a>
 </p>
 
-<p align="center">
-<img src="screenshots/en/3-razbor.webp" width="99%" alt="Game review: a brilliant move, accuracy and key moments">
-</p>
+## The game in 40 seconds
 
 <p align="center">
-<img src="screenshots/en/1-igrat.webp" width="49%" alt="Play screen with ten opponents">
-<img src="screenshots/en/2-sovet.webp" width="49%" alt="A game: the coach suggests a move with an arrow and explains it">
-<img src="screenshots/en/4-zadachi.webp" width="49%" alt="A puzzle: find the best move">
-<img src="screenshots/en/5-uroki.webp" width="49%" alt="List of lessons, 14 of 37 completed">
+<a href="screenshots/en/demo.mp4"><img src="screenshots/en/demo.webp" width="400" alt="Screen recording: choosing an opponent, coach advice, a brilliant move, the review, a puzzle and a lesson"></a><br>
+<sub>A recording of the real game. Tap it to open the video</sub>
 </p>
 
+## Screens
+
 <p align="center">
-<img src="screenshots/en/6-dvizhenie.gif" width="99%" alt="Recording: the launch intro and a checkmate on the board">
+<img src="screenshots/en/1-partiya.webp" width="400" alt="Play screen and a game">
+<img src="screenshots/en/2-otchet.webp" width="400" alt="Game review and summary">
+<img src="screenshots/en/3-trener.webp" width="400" alt="Coach advice and a puzzle">
+<img src="screenshots/en/4-uroki.webp" width="400" alt="A lesson and the opening trainer">
 </p>
 
 ## Four piece sets
