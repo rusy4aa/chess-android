@@ -11,7 +11,7 @@ async page => {
     'Статистика': () => go('reports'), 'История': () => DO.ptab('hist'), 'Доска': () => { setTab = 'board'; go('settings'); }, 'Темы': () => DO.stab('themes'), 'Ещё': () => DO.stab('more'), 'Лицензии': () => DO.licenses(),
     'Эндшпили': () => go('drills'), 'Слабые места': () => go('weak'), 'Достижения': () => go('medals'), 'Ранги': () => go('ranks'), 'Чужая партия': () => go('import'), 'Дебюты': () => go('openings'), 'Линия': () => DO.line('italian', 0),
     'Отчёт': () => go('report', S.games[0]), 'Урок': () => DO.lesson(LESSONS[3].id), 'Задача': () => DO.solve('rated'), 'Своя ошибка': () => { S.own = [{ id: Date.now(), bot: 'lada', side: 'w', fen: C.START, best: 'e2e4', was: 'f2f3', v: 30 }]; DO.solve('own'); }, 'Тема': () => DO.solve('theme', 'fork'), 'На время': () => DO.solve('rush'),
-    'Партия': () => begin({ bot: 'lada', side: 'w', base: C.START }), 'Сдаться': () => DO.resign(), 'Итог': () => document.querySelector('[data-pick="1"]').click(), 'Сброс': () => { closeSheet(); go('settings'); DO.wipe(); },
+    'Партия': () => begin({ bot: 'lada', side: 'w', base: C.START }), 'Меню': () => DO.menu(), 'Сдаться': () => DO.resign(), 'Итог': () => document.querySelector('[data-pick="1"]').click(), 'Сброс': () => { closeSheet(); go('settings'); DO.wipe(); },
   };
   for (const [name, step] of Object.entries(steps)) {
     await p.evaluate(step);

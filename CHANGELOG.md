@@ -1,5 +1,49 @@
 # История версий / Changelog
 
+## 1.1 · 27.12.2026
+
+Исходный код: метка [v1.1](https://github.com/rusy4aa/chess-android/tree/v1.1), файлы: [страница выпуска](https://github.com/rusy4aa/chess-android/releases/tag/v1.1).
+
+Новое:
+
+- Меню партии внизу экрана: настройки, выход на главную и сдача. Верх экрана свободен, а пока меню открыто, часы стоят.
+- «Ошибка» и «Зевок» видны на самой фигуре: по ней идут трещины. Если соперник не воспользовался промахом, они зарастают.
+- У «Бриллианта» новые лучи и искры, у всех оценок светящаяся рамка вокруг клетки.
+
+Изменилось:
+
+- Рейтинг в задачах считается по одним правилам в обычных задачах и по темам. Одна ошибка его не снижает, две и больше снижают. Цена подсказки написана на кнопке.
+- Знакомая задача рейтинг больше не меняет, и об этом сказано на экране.
+- В «Ошибках из Ваших партий» ход написан словами: «пешка g2 → g3».
+
+Исправлено:
+
+- Позиция в «Ошибках из Ваших партий» считается исправленной, если верный ход найден без помощи, даже не с первого раза.
+- Задание «Решите 3 задачи подряд без ошибок» учитывает все виды задач и показывает верный счёт.
+- В игре вдвоём часы стоят, пока открыт вопрос о ничьей.
+
+---
+
+Source code: tag [v1.1](https://github.com/rusy4aa/chess-android/tree/v1.1), files: [release page](https://github.com/rusy4aa/chess-android/releases/tag/v1.1).
+
+New:
+
+- The in-game menu is now at the bottom: settings, home and resign. The top of the screen is free, and the clock stops while the menu is open.
+- Mistakes and blunders show on the piece itself: it cracks. If the opponent misses the chance, the cracks heal.
+- Brilliant moves have new rays and sparks, and every review mark gets a glowing frame around the square.
+
+Changed:
+
+- Puzzle rating follows the same rules in regular and themed puzzles. One mistake does not lower it, two or more do. The price of a hint is on the button.
+- A puzzle you have already seen no longer changes the rating, and the screen says so.
+- Mistakes from your games now spell out the move: “pawn g2 → g3”.
+
+Fixed:
+
+- A position from your mistakes counts as solved if you find the move without help, even if not on the first try.
+- The “Solve 3 puzzles in a row” quest counts every kind of puzzle and shows the right number.
+- In a two-player game the clock stops while a draw is being offered.
+
 ## 1.0 · 26.12.2026
 
 Первый открытый выпуск. Исходный код: метка [v1.0](https://github.com/rusy4aa/chess-android/tree/v1.0), файлы: [страница выпуска](https://github.com/rusy4aa/chess-android/releases/tag/v1.0).

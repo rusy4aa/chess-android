@@ -6,7 +6,7 @@ const of = (a, b) => T('{a} из {b}', { a, b });
 const onDay = d => new Date(d).toLocaleDateString(I18N.lang, { day: 'numeric', month: 'long' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const DEV = 'rusy4aa', VERSION = '1.0';
+const DEV = 'rusy4aa', VERSION = '1.1';
 
 // ── Состояние ────────────────────────────────────────────
 // Партии лежат отдельно: их много, а остальное сохраняется после каждого хода
@@ -15,7 +15,7 @@ const EMPTY = {
   xp: 0, days: {}, today: null, daily: '', rush: 0, lessons: {}, games: [], current: null,
   elo: 800, hist: [800], own: [], lines: {}, medals: {}, stat: { ...Logic.STAT }, moved: false, strict: false, weekBonus: '', rep: {},
   nav: 0, // фигура на кнопке «Играть»
-  puzzle: { rating: 800, solved: 0, failed: 0, row: 0, seen: [], hist: [800], wrong: [] },
+  puzzle: { rating: 800, solved: 0, failed: 0, debt: 0, seen: [], hist: [800], wrong: [] },
   // faces: куда вдвоём смотрят фигуры. 4 каждая сторона к своему игроку, 0 все вниз, к ходящему: 1 фигуры плавно, 2 фигуры сразу, 3 вся доска
   set: { look: 3, theme: 0, pieces: 0, hints: true, last: true, chk: true, undo: true, taken: true, faces: 4, icon: true, bot: 'timur', side: 'w', duo: false, clock: 0, sound: true, vibro: true, anim: true, live: true, bar: false, coords: true, remind: true, from: 10, to: 21, times: 1 },
 };
@@ -179,6 +179,7 @@ const ICON = {
   eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>', scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
   rotate: '<path d="M8 4.500v15M4 15.500l4 4 4-4M16 19.500v-15M12 8.500l4-4 4 4"/>', flag: '<path d="M6 21V3.500"/><path class="f" d="M7 4l13 5-13 5z"/>', check: '<path d="M5 12.500 10 17l9-10"/>', clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.500 2M10 2.500h4"/>',
   close: '<path d="M7 7l10 10M17 7 7 17"/>', undo: '<path d="M8.500 4.500 4 9l4.500 4.500M4.500 9H14a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="M15.500 4.500 20 9l-4.500 4.500M19.500 9H10a5.500 5.500 0 0 0 0 11h4"/>',
+  menu: '<path class="f" d="M5 6h14v2.400H5zM5 10.800h14v2.400H5zM5 15.600h14V18H5z"/>', home: '<path class="f" d="M12 4 3.500 11.500H6V20h4.500v-5h3v5H18v-8.500h2.500z"/>',
   pause: '<path class="f" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/>', one: '<circle class="f" cx="12" cy="8" r="4.200"/><path class="f" d="M3.500 20c0-4.200 4-6 8.500-6s8.500 1.800 8.500 6z"/>', duo: '<circle class="f" cx="9" cy="9.500" r="3.600"/><path class="f" d="M1.500 20c0-3.800 3.300-5.500 7.500-5.500s7.500 1.700 7.500 5.500zM13.700 6a3.600 3.600 0 1 1 1.200 6.500 5.500 5.500 0 0 0-1.200-6.500zM17.500 14.200c3 .4 5 2 5 4.800h-4.300a6.500 6.500 0 0 0-2.700-4.800z"/>',
   board: '<path class="f" d="M4 4h8v8H4zM12 12h8v8h-8z"/><path d="M4 4h16v16H4z"/>',
   look: '<circle cx="12" cy="12" r="8.500"/><path class="f" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/>',
@@ -197,7 +198,6 @@ const MARKS = {
 };
 const markOf = cls => (MARKS[cls] ? `<svg class="mk" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true">${MARKS[cls]}</svg>` : Coach.CLASSES[cls].mark);
 const chip = cls => `<span class="chip" style="--c:${Coach.CLASSES[cls].color}"><b class="k-${cls}">${markOf(cls)}</b>${Coach.CLASSES[cls].name}</span>`;
-const GEAR = `<button class="round" data-do="settings" aria-label="${T('Настройки')}">${ic('gear')}</button>`;
 // Верхняя панель одной высоты на всех экранах: слева «Назад», справа дополнение экрана
 const topbar = (title, extra = '<span></span>') => `<header class="bar"><button class="round" data-do="back" aria-label="${T('Назад')}">${ic('back')}</button><h1>${title}</h1>${extra}</header>`;
 // Экран вкладки
@@ -308,6 +308,7 @@ window.onBack = () => {
   if (Lang.open()) return false;
   if (!sheet.hidden) closeSheet();
   else if ($('.promo')) $('.promo').click(); // только закрывает выбор фигуры
+  else if (here === 'game' && !G.end) DO.menu(); // из партии выходят через меню, случайно её не покинуть
   else if (parent) go(parent, undefined, parent === 'settings' ? settingsFrom : undefined);
   else if (here !== 'play') go('play');
   else return false;
@@ -451,13 +452,12 @@ const keep = g => { S.current = { bot: g.bot, side: g.side, base: g.base, drill:
 SCREENS.game = g => {
   G = g;
   const icon = (to, i, t, name = '') => `<button data-do="${to}" aria-label="${t}" title="${t}">${ic(i)}${name && `<span>${name}</span>`}</button>`;
-  view.innerHTML = `<header class="bar"><button class="round" data-do="back" aria-label="${T('Назад')}">${ic('back')}</button><span></span>${GEAR}</header>
-  <div class="mid${g.duo ? ['', '', ' now', '', ' split'][S.set.faces] : ''}"><div class="side"><div class="seat" id="seat1"></div><span class="ck" id="ck1" hidden></span></div>
+  view.innerHTML = `<div class="mid${g.duo ? ['', '', ' now', '', ' split'][S.set.faces] : ''}"><div class="side"><div class="seat" id="seat1"></div><span class="ck" id="ck1" hidden></span></div>
   <div class="ev${S.set.bar && !g.duo ? '' : ' off'}" id="ev" aria-hidden="true"><span><i></i></span><b></b></div>
   <div class="arena${S.set.live && !g.duo ? ` calls${g.clock ? '' : ' low'}` : ''}"><div id="b"></div></div>
   <div class="side"><div class="seat" id="seat2"></div><span class="ck" id="ck2" hidden></span></div></div>
   <div class="talk"><div class="coach" id="coach" aria-live="polite"></div></div>
-  <div class="tools icons">${icon('turn', 'rotate', T('Повернуть доску'), T('Доска'))}${S.set.undo ? icon('undo', 'undo', T('Вернуть ход'), T('Вернуть')) + icon('redo', 'redo', T('Повторить ход'), T('Повторить#ход')) : ''}${g.duo ? icon('draw', 'scale', T('Ничья'), T('Ничья')) : icon('help', 'bulb', T('Спросить тренера'), T('Совет'))}${icon('resign', 'flag', T('Сдаться'), T('Сдаться'))}</div>`;
+  <div class="tools icons">${icon('turn', 'rotate', T('Повернуть доску'), T('Доска'))}${S.set.undo ? icon('undo', 'undo', T('Вернуть ход'), T('Вернуть')) + icon('redo', 'redo', T('Повторить ход'), T('Повторить#ход')) : ''}${g.duo ? icon('draw', 'scale', T('Ничья'), T('Ничья')) : icon('help', 'bulb', T('Спросить тренера'), T('Совет'))}${icon('menu', 'menu', T('Меню партии'), T('Меню'))}</div>`;
   Dock.fit($('.tools'));
   g.board = new Board($('#b'), (m, dragged) => {
     if (G !== g || g.end || (!g.duo && cur(g).t !== g.side)) return;
@@ -467,7 +467,7 @@ SCREENS.game = g => {
   if (window.Phone) Phone.keepOn(true);
   g.at = performance.now();
   const timer = g.clock && setInterval(() => tick(g), 100);
-  leave = () => { clearInterval(timer); if (!g.over && g.moves.length) keep(g); G = null; Engine.cancel(); if (window.Phone) Phone.keepOn(false); };
+  leave = () => { clearInterval(timer); if (!g.over && g.moves.length) keep(g); else if (S.current && !S.current.moves.length) { S.current = null; save(); } G = null; Engine.cancel(); if (window.Phone) Phone.keepOn(false); };
   faceTo(g);
   drawGame(g);
   pump(g);
@@ -481,7 +481,7 @@ document.addEventListener('visibilitychange', () => (document.hidden ? onAway() 
 
 // Часы стоят, пока не сделано по ходу. Долгая заминка телефона считается за секунду
 function tick(g) {
-  const now = performance.now(), dt = away ? 0 : Math.min(1000, now - g.at), t = cur(g).t;
+  const now = performance.now(), dt = away || sheet.matches('.still:not([hidden])') ? 0 : Math.min(1000, now - g.at), t = cur(g).t;
   g.at = now;
   if (G === g && !g.end && g.moves.length > 1) {
     g.clock[t] = Math.max(0, g.clock[t] - dt);
@@ -714,13 +714,28 @@ DO.threat = () => coachAsk(async (g, p) => {
   g.arrows = [t.best];
   return Coach.threat(f, t);
 });
+// Меню партии: пока оно открыто, часы стоят
+DO.menu = () => {
+  const g = G, n = g.moves.length;
+  const row = (k, i, t, d) => `<button data-pick="${k}">${sign(i)}<span><b>${t}</b><small>${d}</small></span></button>`;
+  const lost = !g.duo ? T('Партия закончится поражением') : cur(g).t === 'w' ? T('Белые проиграют') : T('Чёрные проиграют');
+  ask(`<h2>${g.end ? T('Партия закончена') : T('Партия на паузе')}</h2><p>${g.end ? T('Готовлю разбор.') : !n ? T('Ходов ещё не было.') : g.clock ? T('Ходы сохранены, часы стоят.') : T('Ходы сохранены.')}</p>
+    <div class="list">${row('settings', 'gear', T('Настройки'), T('Доска, фигуры, звук'))}${row('home', 'home', T('На главную'), n ? T('Партия сохранится') : T('Сохранять пока нечего'))}${g.end ? '' : row('resign', 'flag', T('Сдаться'), lost)}</div>
+    <button class="btn wide" data-pick="">${T('Продолжить')}</button>`, k => (k === 'home' ? go('play') : k && DO[k]()), 'asks menu still');
+};
 DO.resign = () => {
   const g = G;
   if (g.end) return;
   const loser = g.duo ? cur(g).t : g.side;
   confirmSheet(T('Сдаться?'), g.duo ? T(loser === 'w' ? 'Сдаются белые.' : 'Сдаются чёрные.') : T('Партия закончится поражением, но её можно будет разобрать.'), T('Сдаться'), () => stopGame(g, { win: C.other(loser), why: g.duo ? loser === 'w' ? 'белые сдались' : 'чёрные сдались' : 'Вы сдались' }), 'resign');
+  sheet.classList.add('still');
 };
-DO.draw = () => { const g = G; if (!g.end) confirmSheet(T('Ничья?'), T('Нажмите, если согласны оба игрока.'), T('Согласны'), () => stopGame(g, { win: '', why: 'ничья по согласию' }), 'draw'); };
+DO.draw = () => {
+  const g = G;
+  if (g.end) return;
+  confirmSheet(T('Ничья?'), T('Нажмите, если согласны оба игрока.'), T('Согласны'), () => stopGame(g, { win: '', why: 'ничья по согласию' }), 'draw');
+  sheet.classList.add('still');
+};
 // Ручной поворот отключает автоматический
 DO.turn = () => { G.still = true; G.flip = !G.flip; Marks.stop(G.board); drawGame(G); };
 
@@ -928,6 +943,7 @@ DO.retry = () => {
 const due = () => Logic.dueList(S.rep, Q.day());
 DO.later = () => toast(T('<b>Повторение</b>Исправленные задачи возвращаются через {days} дней', { days: Logic.GAPS.join(', ').replace(/, (\d+)$/, T(' и ') + '$1') }), 'repeat');
 SCREENS.puzzles = () => {
+  settle();
   const z = S.puzzle;
   const ready = due().length, own = S.own.length;
   view.innerHTML = `${page(T('Задачи'))}
@@ -959,9 +975,10 @@ SCREENS.puzzle = ({ mode, theme }) => {
   const run = { mode, theme, score: 0, miss: 0, until: mode === 'rush' ? Date.now() + 180000 : 0 };
   const board = new Board($('#b'), (m, d) => solveMove(m, d));
   const timer = mode === 'rush' && setInterval(() => { stat(); if (!run.over && Date.now() >= run.until) { run.over = true; rushEnd(run); } }, 250);
-  leave = () => { P = null; clearInterval(timer); };
+  leave = () => { P = null; clearInterval(timer); settle(); };
   nextPuzzle(run, board);
 };
+const signed = n => (n < 0 ? '−' : '+') + Math.abs(n);
 function stat() {
   if (!P || P.run.over) return;
   const { run } = P;
@@ -969,26 +986,34 @@ function stat() {
     const s = Math.max(0, Math.ceil((run.until - Date.now()) / 1000));
     $('#stat').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     $('.bar h1').innerHTML = `${T('Счёт {n}', { n: run.score })}<small>${T('Ошибок {n} из 3', { n: run.miss })}</small>`;
-  } else $('#stat').textContent = run.mode === 'daily' ? '' : run.mode === 'own' ? T('осталось {n}', { n: S.own.length }) : run.mode === 'repeat' ? T('осталось {n}', { n: due().length }) : T('Рейтинг {n}', { n: S.puzzle.rating });
+  } else $('#stat').textContent = run.mode === 'daily' ? '' : run.mode === 'own' ? T('осталось {n}', { n: S.own.length }) : run.mode === 'repeat' ? T('осталось {n}', { n: due().length }) : run.mode === 'wrong' ? T('осталось {n}', { n: S.puzzle.wrong.length }) : T('Рейтинг {n}', { n: S.puzzle.rating });
+  // Изменение рейтинга стоит под самим рейтингом до следующей задачи
+  if (P.diff) $('#stat').innerHTML += `<small class="${P.diff > 0 ? 'up' : 'down'}">${signed(P.diff)}</small>`;
 }
+// Ход словами: «пешка g2 → g3». Фигура названа всегда, поля не разрываются переносом
+const told = m => `${Coach.NOM[m.piece.toLowerCase()]} ${C.sq(m.from)}\u00a0→\u00a0${C.sq(m.to)}${m.castle ? ` (${T('рокировка')})` : m.promo ? ` (${Coach.NOM[m.promo]})` : ''}`;
 // Позиция из своей партии: соперник уже сходил, искать нужно один ход
 function nextOwn(run, board) {
   const own = S.own[0], pos = C.parse(own.fen);
   P = { run, board, own, line: [null, own.best], k: 1, pos, last: null, ready: true, side: pos.t, failed: false, done: false };
   stat();
   const date = onDay(own.id);
-  drawPuzzle(T('Партия {date}, соперник: {name}. Вы сыграли {move}. Найдите ход сильнее.', { date, name: names(own)[1], move: C.ru(C.san(pos, C.find(pos, own.was))) }));
+  drawPuzzle(T('Партия {date}, соперник: {name}. Вы сыграли: {move}. Найдите ход сильнее.', { date, name: names(own)[1], move: told(C.find(pos, own.was)) }));
 }
 async function nextPuzzle(run, board) {
   Marks.stop(board);
+  settle();
   if (run.mode === 'own') return nextOwn(run, board);
   // Каждая третья задача на рейтинг берётся из темы, где Вы чаще ошибаетесь в партиях
   const weak = run.mode === 'rated' && Math.random() < 1 / 3 && weakNow().kinds[0], theme = weak ? Logic.KINDS[weak[0]].theme : run.theme;
   const i = run.mode === 'daily' ? dailyIndex() : run.mode === 'wrong' ? S.puzzle.wrong[0] : run.mode === 'repeat' ? due()[0] : choose(run.mode === 'rush' ? 450 + run.score * 70 : S.puzzle.rating, theme);
   const z = puzzleStart(i);
-  const p = P = { run, board, i, line: z.moves, k: 1, pos: z.before, last: null, side: z.pos.t, failed: false, done: false };
+  // Рейтинг меняют «Задачи» и темы. Знакомая задача его не меняет: ответ уже известен
+  const rates = run.mode === 'rated' || run.mode === 'theme', known = rates && S.puzzle.seen.includes(i);
+  const p = P = { run, board, i, line: z.moves, k: 1, pos: z.before, last: null, side: z.pos.t, failed: false, done: false, miss: 0, diff: 0 };
+  if (rates && !known) Object.assign(p, { open: true, gain: rated(i, 1), fee: -rated(i, 0) });
   stat();
-  drawPuzzle(`${run.mode === 'theme' ? THEME_NOTES[run.theme] + '<br>' : ''}${T(p.side === 'w' ? 'Белые начинают.' : 'Чёрные начинают.')}${run.mode === 'theme' ? '' : ' ' + T('Найдите лучший ход.')}`);
+  drawPuzzle(`${run.mode === 'theme' ? THEME_NOTES[run.theme] + '<br>' : ''}${T(p.side === 'w' ? 'Белые начинают.' : 'Чёрные начинают.')}${run.mode === 'theme' ? '' : ' ' + T('Найдите лучший ход.')}${known ? ' ' + T('Эту задачу Вы уже видели, рейтинг не изменится.') : ''}`);
   await wait(run.mode === 'rush' ? 250 : 600);
   if (P !== p) return;
   p.pos = z.pos;
@@ -998,37 +1023,57 @@ async function nextPuzzle(run, board) {
   drawPuzzle(null, z.first);
 }
 function drawPuzzle(text, anim, extra = {}) {
-  const p = P, fee = price(p), note = fee ? `<small>${T('−{n} рейтинга', { n: fee })}</small>` : '';
+  const p = P, fee = p.open && p.miss < 2 && p.fee, note = fee ? `<small>${T('−{n} рейтинга', { n: fee })}</small>` : '';
   p.board.set({ pos: p.pos, flip: p.side === 'b', last: p.last, side: p.done || p.lock ? null : p.side, anim, ...extra });
   if (text) $('#coach').innerHTML = `<p>${text}</p>`;
   $('#acts').innerHTML = p.done ? (p.run.mode === 'daily' ? `<button class="btn" data-do="back">${T('Готово')}</button>` : p.run.mode === 'rush' ? '' : `<button class="btn" data-do="pnext">${T('Следующая')}</button>`)
     : p.run.mode === 'rush' ? '' : `<button class="btn ghost" data-do="phint">${ic('bulb')}<span>${T('Подсказка')}${note}</span></button><button class="btn ghost" data-do="pshow">${ic('eye')}<span>${T('Показать решение')}${note}</span></button>`;
 }
+// Первая ошибка, подсказка или показ решения: задача уже не решена с первой попытки
 function fail(p) {
   if (p.failed) return;
   p.failed = true;
-  const z = S.puzzle;
-  if (p.run.mode === 'rush' || p.own) return;
-  z.row = 0;
-  z.failed++;
-  if (p.run.mode !== 'repeat' && !z.wrong.includes(p.i)) z.wrong.push(p.i);
-  if (z.wrong.length > 100) z.wrong.shift();
-  if (p.run.mode === 'rated') rate(p, 0);
+  const z = S.puzzle, { mode } = p.run;
+  // Повтор решённой задачи дня ничего не меняет
+  if (mode === 'daily' && S.daily === Q.day()) return;
+  Q.today(S).c.row = 0;
+  if (mode !== 'rush' && !p.own) {
+    z.failed++;
+    if (!z.seen.includes(p.i)) z.seen.push(p.i);
+    if (mode !== 'repeat' && !z.wrong.includes(p.i)) z.wrong.push(p.i);
+    if (z.wrong.length > 100) z.wrong.shift();
+  }
   save();
 }
-// Рейтинг после задачи, n — которая она по счёту
-function rated(p, score, n) {
-  const { rating } = S.puzzle, want = 1 / (1 + 10 ** ((PUZ.list[p.i][2] - rating) / 400));
+// На сколько изменит рейтинг эта задача: score 1 — решена, 0 — нет
+function rated(i, score) {
+  const { rating, solved, failed } = S.puzzle, want = 1 / (1 + 10 ** ((PUZ.list[i][2] - rating) / 400));
   // Первые задачи быстро находят Ваш уровень
-  return Math.max(400, Math.round(rating + (n < 20 ? 60 : 24) * (score - want)));
+  return Math.max(400, Math.round(rating + (solved + failed < 19 ? 60 : 24) * (score - want))) - rating;
 }
-// Сколько рейтинга снимет подсказка. После ошибки или первой подсказки она уже ничего не стоит
-const price = p => (p.run.mode === 'rated' && !p.failed ? S.puzzle.rating - rated(p, 0, S.puzzle.solved + S.puzzle.failed + 1) : 0);
-function rate(p, score) {
+// Рейтинг меняется один раз за задачу. Решена сразу: плюс. Одна ошибка, а дальше сам: ничего.
+// Две ошибки: минус в конце. Подсказка или показ решения: минус сразу, его цена стоит на кнопке
+function rate(p, diff) {
+  if (!p.open) return;
+  p.open = false;
+  p.diff = diff;
+  S.puzzle.debt = 0;
+  shift(diff);
+}
+function shift(diff) {
   const z = S.puzzle;
-  z.rating = rated(p, score, z.solved + z.failed);
+  z.rating = Math.max(400, z.rating + diff);
   z.hist.push(z.rating);
   if (z.hist.length > 200) z.hist.shift();
+  save();
+}
+// Задачу бросили после ошибки, даже закрыв приложение: минус тот же, что за подсказку
+function settle() {
+  const { debt } = S.puzzle;
+  if (!debt) return;
+  S.puzzle.debt = 0;
+  shift(-debt);
+  toast(`<b>${T('Рейтинг {n} ({diff})', { n: S.puzzle.rating, diff: signed(-debt) })}</b>${T('Задача с ошибкой осталась нерешённой')}`, 'repeat');
 }
 async function solveMove(m, dragged) {
   const p = P;
@@ -1050,13 +1095,15 @@ async function solveMove(m, dragged) {
     buzz(60);
     const before = { pos: p.pos, last: p.last };
     fail(p);
+    p.miss++;
+    if (p.open) { S.puzzle.debt = p.fee; save(); }
     p.lock = true;
     p.pos = next;
     p.last = m;
     const rush = p.run.mode === 'rush', out = rush && ++p.run.miss >= 3;
     stat();
     if (out) p.run.over = true;
-    drawPuzzle(out ? T('Третья ошибка.') : rush ? T('Неверно. Следующая задача.') : T('Не то. Подумайте ещё раз.'), dragged ? null : m, { badges: [{ sq: m.to, cls: 'mistake' }] });
+    drawPuzzle(out ? T('Третья ошибка.') : rush ? T('Неверно. Следующая задача.') : `${T('Не то. Подумайте ещё раз.')}${!p.open || !p.fee ? '' : ' ' + (p.miss < 2 ? T('Решите сами, и рейтинг не изменится. Ещё ошибка, помощь или выход: −{n}.', { n: p.fee }) : T('В конце задачи: −{n} рейтинга.', { n: p.fee }))}`, dragged ? null : m, { badges: [{ sq: m.to, cls: 'mistake' }] });
     Feel.shake(p.board, m.to, Feel.lag(dragged));
     await wait(out ? 900 : 650);
     if (P !== p) return;
@@ -1087,40 +1134,47 @@ function reply(p) {
   drawPuzzle(null, r);
 }
 async function solved(p, m, dragged) {
-  const z = S.puzzle, { mode } = p.run, old = z.rating;
+  const z = S.puzzle, { mode } = p.run;
   p.done = true;
   Feel.land(p.board, m, { sound: 'right', dragged, mine: !p.shown });
   // Звезда за решение с первой попытки. В задачах на время она успевает до следующей
   if (!p.failed) queueMicrotask(() => Marks.play(p.board, m, 'best', { delay: Feel.lag(dragged), speed: mode === 'rush' ? 3 : 1 }));
   if (p.own) {
     S.own.shift();
-    if (p.failed) S.own.push(p.own); else { xp(10); count('puzzles'); }
+    // Сам нашёл ход, пусть и не сразу: ошибка исправлена. С помощью позиция уходит в конец очереди
+    if (p.helped) S.own.push(p.own);
+    else {
+      xp(10);
+      count('puzzles');
+      if (!p.failed) count('row');
+    }
     save();
     stat();
-    const from = C.parse(p.own.fen), why = Coach.purpose(from, m);
-    return drawPuzzle(`${T(p.failed ? 'Верный ход найден. Позиция вернётся позже.' : 'Верно! Ошибка исправлена.')} ${C.ru(C.san(from, m))} ${why || T('сильнее всего')}.`, dragged ? null : m, { badges: [{ sq: m.to, cls: 'best' }] });
+    const why = Coach.purpose(C.parse(p.own.fen), m), move = told(m);
+    return drawPuzzle(`${p.helped ? `${T(p.shown ? 'Решение показано.' : 'Верный ход найден с подсказкой.')} ${T('Вернёмся к этой позиции позже.')}` : T('Верно! Ошибка исправлена.')} ${move[0].toUpperCase() + move.slice(1)}: ${why || T('сильнее всего')}.`, dragged ? null : m, { badges: [{ sq: m.to, cls: 'best' }] });
   }
   if (!z.seen.includes(p.i)) z.seen.push(p.i);
   if (z.seen.length > 3000) z.seen.shift();
   const again = mode === 'repeat' || (!p.failed && z.wrong.includes(p.i));
   if (again) Logic.repeat(S.rep, p.i, mode === 'repeat' && !p.failed, Q.day());
   // Повтор уже решённой задачи дня ничего не добавляет
-  if (mode === 'daily' && S.daily === Q.day()) z.wrong = z.wrong.filter(i => p.failed || i !== p.i);
+  const replay = mode === 'daily' && S.daily === Q.day();
+  if (replay) z.wrong = z.wrong.filter(i => p.failed || i !== p.i);
   else if (!p.failed) {
     z.solved++;
-    z.row++;
-    if (mode === 'rated') rate(p, 1);
     z.wrong = z.wrong.filter(i => i !== p.i);
     xp(5);
     count('puzzles');
-    count('row', z.row, true);
+    count('row');
   } else if (mode === 'wrong') { z.wrong.push(z.wrong.shift()); }
   if (mode === 'daily' && !p.shown) { S.daily = Q.day(); count('daily'); feedWidget(); }
   if (mode === 'rush') p.run.score++;
+  const calm = p.open && p.failed && p.miss < 2;
+  rate(p, !p.failed ? p.gain : calm ? 0 : -p.fee);
   save();
   stat();
   const names = PUZ.list[p.i][3].map(t => THEMES[PUZ.themes[t]]).filter(Boolean).slice(0, 3).join(', ');
-  drawPuzzle(`${T(p.shown ? 'Решение показано.' : p.failed ? 'Решено, но не с первой попытки.' : 'Верно!')} ${T('Тема: {name}.', { name: names.toLowerCase() })}${mode === 'rated' && z.rating !== old ? ' ' + T('Рейтинг {n} ({diff}).', { n: z.rating, diff: `+${z.rating - old}` }) : ''}${!again || mode === 'rush' ? '' : ' ' + (S.rep[p.i] ? T('Вернётся через {days}.', { days: `${Logic.GAPS[S.rep[p.i][0]]} ${plural(Logic.GAPS[S.rep[p.i][0]], 'день', 'дня', 'дней')}` }) : T('Задача выучена!'))}`, dragged ? null : m, { badges: [{ sq: m.to, cls: 'best' }] });
+  drawPuzzle(`${T(p.shown ? 'Решение показано.' : p.helped ? 'Решено с подсказкой.' : p.failed ? 'Решено, но не с первой попытки.' : 'Верно!')} ${T('Тема: {name}.', { name: names.toLowerCase() })}${p.diff ? ' ' + T('Рейтинг {n} ({diff}).', { n: z.rating, diff: signed(p.diff) }) : calm ? ' ' + T('Рейтинг не изменился.') : ''}${replay ? ' ' + T('Повтор задачи дня в задания не идёт.') : p.failed && z.wrong.includes(p.i) && !again ? ' ' + T('Вернёмся к этой задаче позже.') : ''}${!again || mode === 'rush' ? '' : ' ' + (S.rep[p.i] ? T('Вернётся через {days}.', { days: `${Logic.GAPS[S.rep[p.i][0]]} ${plural(Logic.GAPS[S.rep[p.i][0]], 'день', 'дня', 'дней')}` }) : T('Задача выучена!'))}`, dragged ? null : m, { badges: [{ sq: m.to, cls: 'best' }] });
   if (mode === 'rush') { await wait(350); if (P === p) nextPuzzle(p.run, p.board); }
 }
 DO.pnext = () => {
@@ -1129,17 +1183,22 @@ DO.pnext = () => {
   if (P.run.mode === 'own' && !S.own.length) { toast(T('<b>Все ошибки из партий исправлены</b>'), 'quest', 'prize'); return go('puzzles'); }
   nextPuzzle(P.run, P.board);
 };
+// Помощь: минус сразу, если его ещё не было
+function help(p) {
+  p.helped = true;
+  fail(p);
+  rate(p, -p.fee);
+}
 DO.phint = () => {
   if (P.lock || P.k >= P.line.length || !P.ready) return;
-  const fee = price(P);
-  fail(P);
+  help(P);
   stat();
-  drawPuzzle(T('Присмотритесь к выделенной фигуре.') + (fee ? ' ' + T('Рейтинг {n} ({diff}).', { n: S.puzzle.rating, diff: `−${fee}` }) : ''), null, { marks: [P.line[P.k].slice(0, 2)] });
+  drawPuzzle(T('Присмотритесь к выделенной фигуре.') + (P.diff ? ' ' + T('Рейтинг {n} ({diff}).', { n: S.puzzle.rating, diff: signed(P.diff) }) : ''), null, { marks: [P.line[P.k].slice(0, 2)] });
 };
 DO.pshow = async () => {
   const p = P;
   if (p.lock || !p.ready) return;
-  fail(p);
+  help(p);
   stat();
   p.shown = p.lock = true;
   while (P === p && !p.done) {
@@ -1301,8 +1360,9 @@ function applySettings() {
   window.Phone?.lang?.(I18N.lang);
   if (window.Phone) Phone.schedule(JSON.stringify({ on, from, to, times }));
 }
-// Шестерёнка есть только в партии: «Назад» вернёт в неё
-DO.settings = () => go('settings', undefined, 'resume');
+// Открывают из меню партии: «Назад» вернёт в неё
+// Партию без ходов тоже запоминаем, чтобы вернуться в неё. Выход на главную такую запись убирает
+DO.settings = () => { const g = G; go('settings', undefined, 'resume'); if (g && !g.over && !g.moves.length) keep(g); };
 DO.testnote = () => Phone.test();
 // Адрес профиля для телефона записан в Screen.java: страница не может открыть через мост любую другую ссылку
 DO.author = () => (window.Phone ? Phone.author() : window.open(`https://github.com/${DEV}`, '_blank', 'noopener'));

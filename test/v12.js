@@ -49,8 +49,9 @@ async page => {
         await solveMove(C.find(P.pos, o.best));
         r.push(document.querySelector('#coach').textContent, `осталось ${S.own.length} из ${n}`);
         DO.pnext();
-        await solveMove(C.find(P.pos, P.own.best));
-        r.push(`верно сразу: ${S.own.length}`);
+        // Движок мог найти в партии всего одну ошибку: тогда очередь уже пуста и открыты «Задачи»
+        if (n > 1) await solveMove(C.find(P.pos, P.own.best));
+        r.push(`верно сразу: ${S.own.length}`, S.own.length === Math.max(0, n - 2) && (n > 1 || here === 'puzzles') ? 'счёт сошёлся' : 'СБОЙ счёта');
         return r;
       });
       await p.evaluate(() => { go('settings'); });

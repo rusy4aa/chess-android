@@ -33,7 +33,7 @@ small { font-size: 12px; color: var(--soft); } em { font-style: normal; }
 .bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 56px; margin: 0 -10px; text-align: center; }
 .bar h1 { font-size: 21px; line-height: 1.2; padding: 0 6px; text-wrap: balance; } .v-puzzle .bar h1 { font-size: 18px; } .v-puzzle .bar { grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(max-content, 1fr); } .bar h1 small { display: block; line-height: 16px; font-weight: 500; }
 .round { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
-.stat { font-size: 14px; white-space: nowrap; justify-self: end; padding-right: 10px; }
+.stat { font-size: 14px; white-space: nowrap; justify-self: end; padding-right: 10px; text-align: right; } .stat small { display: block; font-weight: 600; line-height: 16px; } .stat .up { color: var(--ok); } .stat .down { color: var(--bad); }
 .ears { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 4px; border-radius: var(--r); background: var(--up); }
 .ears button { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; white-space: nowrap; color: var(--soft); transition: color .2s; } .ears .ic { width: 20px; height: 20px; } .ears button span { font-size: calc(1em * var(--fit, 1)); } .ears [aria-selected=true] { color: var(--ink); }
 .ears > i { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--n)); border-radius: 10px; background: var(--line); transform: translateX(calc(var(--i) * 100%)); transition: transform .26s var(--ease); pointer-events: none; }
@@ -115,9 +115,16 @@ small { font-size: 12px; color: var(--soft); } em { font-style: normal; }
 /* Анимации оценок хода рисует marks.js, над доской для них оставлено место */
 .arena.calls { --room: 46px; --pad: var(--room); padding-top: var(--room); } .v-game .arena.calls { --pad: var(--room); } .v-game .arena.low { --pad: 4px; padding-top: 4px; } #seat1 { transition: opacity .25s; } .mid:has(.low.loud) #seat1 { opacity: .15; transition-delay: .35s; }
 .board > .fx { inset: auto; pointer-events: none; } .board > .over { z-index: 8; } .fx.gone { opacity: 0; transition: opacity .28s; }
+/* Трещины на фигуре: части и линии строит marks.js. --w ждать удара, --k множитель времени */
+.crk { --f0: var(--f); --h: color-mix(in srgb, var(--f) 12%, #F0812E); } .crk.bp { --h: color-mix(in srgb, var(--f) 20%, #B4500F); } .crk-blunder { --h: color-mix(in srgb, var(--f) 12%, #E8453A); --hd: color-mix(in srgb, var(--h) 72%, #5c0b0b); } .crk-blunder.bp { --h: color-mix(in srgb, var(--f) 20%, #9C1F1B); }
+.crk .shard { --f: var(--h); transform: var(--go); animation: shard .26s cubic-bezier(.3, 1.5, .6, 1) calc(var(--w) + .3s * var(--k)) both; } .crk .far { --f: var(--hd); } .crk .shard .body { animation: heat .18s calc(var(--w) + .03s * var(--k)) both; }
+.crk .core { fill: #FFF3E2; animation: fade .1s calc(var(--w) + .1s * var(--k)) both; } .crk .split { fill: none; stroke: #FFF3E2; stroke-linejoin: miter; } .crk .split path { stroke-dasharray: 1; animation: split calc(.2s * var(--k)) linear calc(var(--w) + (.09s + .24s * var(--at)) * var(--k)) both; }
+.crk.still * { animation: none; } .crk.heal * { animation-duration: .36s; animation-delay: 0s; animation-direction: reverse; }
+.board:has(.p:not(.eaten) > .crk:not(.heal)) .hl .last { background: none; }
+@keyframes shard { from { transform: none; } } @keyframes heat { from { fill: var(--f0); } } @keyframes split { from { stroke-dashoffset: 1; } }
 
 /* Партия */
-.v-game { display: flex; flex-direction: column; padding-bottom: 10px; } .v-game > * { flex: none; }
+.v-game { display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 10px; } .v-game > * { flex: none; }
 /* Доска занимает всю ширину, а на невысоком экране сжимается, чтобы кнопки внизу были видны без прокрутки */
 .v-game > .mid { flex: 1 1 0; min-height: 300px; display: flex; flex-direction: column; container-type: size; --seat: 48px; }
 .v-game .arena { --pad: 0px; --ev: 8px; align-self: center; margin: 0; width: min(100cqw + 22px, 100cqh - 2 * var(--seat) - var(--ev) - var(--pad) - 6px); } .v-game .ev:not(.off) + .arena { --ev: 24px; }
@@ -225,6 +232,7 @@ textarea { width: 100%; padding: 14px; border-radius: var(--r); border: 2px soli
 #toast .back { position: absolute; z-index: -1; right: 38px; top: 0; width: 170px; height: 100%; opacity: .5; -webkit-mask-image: linear-gradient(90deg, #0000 12%, #000 58%, #000 78%, #0000); } #toast .t0 { opacity: .36; } #toast .t8 { opacity: .42; filter: brightness(1.75); } #toast .t11 { opacity: .17; }
 .asks { align-items: center; padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom)); }
 .asks .panel { max-width: 324px; max-height: 100%; padding: 0 18px 18px; border: 0; border-radius: 26px; box-shadow: 0 0 0 1.5px var(--line), 0 18px 50px #0008; text-align: center; animation: open .32s var(--ease); } .asks h2 { font-size: 24px; } .asks .row { flex-wrap: wrap; } .asks .row .btn { flex: 1 0 auto; min-width: calc(50% - 5px); }
+.menu .panel { padding: 22px 16px 16px; } .menu .panel > p { margin: 4px 0 14px; color: var(--soft); } .menu .list { margin: 0 0 14px; text-align: left; } .menu .btn { margin: 0; }
 .scene { position: relative; margin: 0 -18px 18px; overflow: hidden; background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--k) 55%, var(--up)), transparent 66%), linear-gradient(var(--up) 40%, var(--bg)); } .scene svg { display: block; width: 100%; } .scene .act { position: relative; z-index: 1; } .scene .back { position: absolute; inset: 0; height: 100%; opacity: .5; } .scene .t1 .tall { display: none; } .scene .t0 .tall { opacity: .6; transform: translate(46px, 6px); }
 .scene::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -3px; height: 32px; background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 24%, #0000), #0000); }
 /* Движение фигур: один раз при открытии, дальше сценка стоит */
@@ -238,7 +246,7 @@ textarea { width: 100%; padding: 14px; border-radius: var(--r); border: 2px soli
 .act .lid { animation: lid .5s .6s; } @keyframes lid { 30% { transform: translateY(-4px) rotate(-5deg); } 65% { transform: translateY(1px) rotate(3deg); } }
 .act .grows { animation: grows .4s calc(.15s + var(--d, 0s)) var(--ease) backwards; } @keyframes grows { from { transform: translateY(14px) scale(.7); opacity: 0; } }
 #toast.on .climbs { animation: climbs .5s .45s var(--ease) backwards; } @keyframes climbs { from { transform: translateY(16px); opacity: 0; } } #toast.on .ticks { stroke-dasharray: 60; animation: ticks .35s .5s ease-out backwards; } @keyframes ticks { from { stroke-dashoffset: 60; } }
-@media (max-width: 319px), (max-height: 480px) { .scene { zoom: .75; margin: 0 -24px 14px; } .asks .panel { padding-bottom: 14px; } .asks h2 { font-size: 20px; } .asks .panel p { margin-bottom: 12px; } .asks .row .btn { padding: 0 6px; } }
+@media (max-width: 319px), (max-height: 480px) { .scene { zoom: .75; margin: 0 -24px 14px; } .asks .panel { padding-bottom: 14px; } .menu .panel { padding-top: 14px; } .asks h2 { font-size: 20px; } .asks .panel p { margin-bottom: 12px; } .asks .row .btn { padding: 0 6px; } }
 @media (max-width: 319px) { #toast .emblem { width: 58px; padding: 6px; } #toast { gap: 10px; } }
 .v-rushover .over, .v-import .over { min-height: calc(100% - 56px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 24px; } .over .btn { width: 100%; margin-top: 12px; } .over .big-n { font-size: 88px; line-height: 1.1; } .over .note { margin: 14px 0 26px; } .over .xp { max-width: 300px; } .over.rec .note::first-line { color: var(--ink); }
 
@@ -254,7 +262,7 @@ textarea { width: 100%; padding: 14px; border-radius: var(--r); border: 2px soli
 @media (max-width: 370px) { .coach p { font-size: 13px; } .ears button { font-size: 13px; gap: 6px; } .bar h1 { font-size: 18px; } }
 @media (max-width: 340px) { .ears button { font-size: 12px; } #tabs button { font-size: calc(9.6px * var(--fit, 1)); } }
 /* Низкий экран: партия помещается вместе с кнопками */
-@media (max-height: 720px), (min-aspect-ratio: 5/9) { .v-game .bar { height: 42px; } .v-game > .mid { --seat: 40px; } .v-game .arena.calls { --room: 42px; --pad: 4px; padding-top: 4px; } #ck1 { transition: opacity .25s; } .mid:has(.loud) :is(#seat1, #ck1) { opacity: .15; transition-delay: .35s; } .ends { min-height: 128px; } .talk { height: 72px; } .talk .coach { display: block; line-height: 17px; } .talk .chip { gap: 0; margin: -4px 6px -4px 0; font-size: 0; vertical-align: middle; } .talk .chip b { min-width: 17px; height: 17px; padding: 0 3px; font-size: 10.5px; } .talk p { display: inline; font-size: 12.5px; line-height: 17px; } .icons button { height: 44px; } }
+@media (max-height: 720px), (min-aspect-ratio: 5/9) { .v-game { padding-top: 6px; } .v-game > .mid { --seat: 40px; } .v-game .arena.calls { --room: 42px; --pad: 4px; padding-top: 4px; } #ck1 { transition: opacity .25s; } .mid:has(.loud) :is(#seat1, #ck1) { opacity: .15; transition-delay: .35s; } .ends { min-height: 128px; } .talk { height: 72px; } .talk .coach { display: block; line-height: 17px; } .talk .chip { gap: 0; margin: -4px 6px -4px 0; font-size: 0; vertical-align: middle; } .talk .chip b { min-width: 17px; height: 17px; padding: 0 3px; font-size: 10.5px; } .talk p { display: inline; font-size: 12.5px; line-height: 17px; } .icons button { height: 44px; } }
 /* Совсем низкое окно (разделённый экран) */
 @media (max-height: 520px) { #tabs { height: 56px; } .start { padding: 4px 16px 6px; } .start .btn { min-height: 44px; } .start small { display: none; } }
 /* Окно итога на очень узком или совсем низком экране: всё видно без прокрутки. На обычных телефонах не действует */

@@ -27,8 +27,9 @@ class Board {
     this.s = { ...s };
     if (same && (this.held || this.ask)) return;
     if (!same) this.sel = this.held = this.ask = null;
+    const crk = this.crk;
     this.draw();
-    if (s.anim) this.slide(s.anim);
+    if (s.anim) this.slide(s.anim, crk);
   }
 
   xy(i) { return this.s.flip ? [7 - (i & 7), 7 - (i >> 3)] : [i & 7, i >> 3]; }
@@ -62,6 +63,7 @@ class Board {
     const pcs = pos.b.map((x, i) => (x ? `<div class="p" data-i="${i}" style="${this.place(i)}">${Pieces.svg(x)}</div>` : '')).join('');
     if (pcs !== this.pcsHtml || this.lifted) this.pcs.innerHTML = this.pcsHtml = pcs;
     this.lifted = false;
+    Marks.sync(this);
     this.arr.innerHTML = (this.s.arrows || []).map(a => this.arrow(a)).join('');
     // Тот же значок не перерисовываем, иначе его появление проигрывается заново
     const top = badges.map(b => this.badge(b)).join('');
@@ -85,7 +87,7 @@ class Board {
   glide(el, from, duration = 200) {
     if (el && !document.documentElement.classList.contains('calm')) el.animate([{ transform: from, zIndex: 5 }, { transform: 'none', zIndex: 5 }], { duration, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
-  slide(m) {
+  slide(m, crk) {
     const go = (from, to) => { const [a, b] = this.xy(from), [c, d] = this.xy(to); this.glide(this.piece(to), `translate(${(a - c) * 100}%,${(b - d) * 100}%)`); };
     go(m.from, m.to);
     if (m.castle) m.castle === 'K' ? go(m.to + 1, m.to - 1) : go(m.to - 2, m.to + 1);
@@ -93,6 +95,7 @@ class Board {
     // Взятая фигура тает под той, что её берёт
     this.pcs.insertAdjacentHTML('afterbegin', `<div class="p eaten" style="${this.place(m.ep ? m.to + (Chess.color(m.piece) === 'w' ? 8 : -8) : m.to)}">${Pieces.svg(m.cap)}</div>`);
     const e = this.pcs.firstChild;
+    Marks.eaten(crk, e, m.to, m.cap);
     setTimeout(() => e.remove(), 200);
   }
 

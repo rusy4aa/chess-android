@@ -8,8 +8,8 @@ async page => {
     S.set.live = false; S.set.sound = false;
     // Задача дня: первый раз с наградой, повторы без неё
     const daily = async () => { DO.daily(); await until(() => P?.ready); while (P && !P.done) { if (!P.lock) solveMove(uci(P.line[P.k])); await wait(50); } };
-    await daily(); const a = [S.xp, S.puzzle.solved, S.today.c.puzzles, S.puzzle.row];
-    await daily(); const b = [S.xp, S.puzzle.solved, S.today.c.puzzles, S.puzzle.row]; o.daily = { a, b, ok: a[0] >= 35 && a.join() === b.join() };
+    await daily(); const a = [S.xp, S.puzzle.solved, S.today.c.puzzles, S.today.c.row];
+    await daily(); const b = [S.xp, S.puzzle.solved, S.today.c.puzzles, S.today.c.row]; o.daily = { a, b, ok: a[0] >= 35 && a.join() === b.join() };
     // Двойное нажатие на последний ход и на «Следующая»
     go('puzzle', { mode: 'rated' }, 'puzzles'); await until(() => P?.ready);
     while (!P.done) { if (!P.lock) { const m = uci(P.line[P.k]); solveMove(m); solveMove(m); } await wait(50); }

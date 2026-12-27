@@ -56,7 +56,7 @@ async page => {
     out.after = [await p.evaluate(() => S.puzzle.rating), await p.evaluate(() => document.querySelector('#coach').textContent), ...await btns()];
     out.same = 1010 - out.after[0] === +/−(\d+)/.exec(out.btns[0])[1] && !/рейтинг/.test(out.after.slice(2).join());
     out.free = {};
-    for (const mode of ['daily', 'theme:fork']) { await p.evaluate(m => DO.solve(...m.split(':')), mode); await p.waitForFunction(() => P?.ready); out.free[mode] = await btns(); }
+    for (const mode of ['daily', 'wrong']) { await p.evaluate(m => DO.solve(...m.split(':')), mode); await p.waitForFunction(() => P?.ready); out.free[mode] = await btns(); }
     return out;
   };
   const past = async () => {

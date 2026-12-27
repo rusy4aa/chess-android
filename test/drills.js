@@ -4,7 +4,7 @@ async page => {
   p.on('pageerror', e => errors.push(e.message));
   await p.goto('http://localhost:8321/app/assets/index.html'); await p.waitForFunction(() => started && PUZ.list.length);
   const end = (id, win, why) => p.evaluate(async ([id, win, why]) => {
-    S.current = null; S.games = []; S.xp = 0;
+    S.current = null; S.games = []; S.xp = 0; Q.today(S).got = Q.quests(Q.day()).map(q => q.id); // задания дня дали бы лишний опыт
     begin({ bot: 'titan', side: 'w', base: DRILLS.find(x => x.id === id).fen, drill: id });
     const g = G; for (let k = 0; k < 200 && (g.busy || !g.evals[0]); k++) await wait(50); play(g, C.uci(C.moves(cur(g))[0])); await wait(100);
     stopGame(g, { win, why });

@@ -42,6 +42,21 @@ function glow(c,x,y,r,rgb,a){
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
 }
 const mid=(o,[a,b])=>[o.x+(a+.5)*o.S,o.y+(b+.5)*o.S];
+/* светящаяся рамка клетки: сама клетка и фигура остаются чистыми. Без размытия, чтобы не нагружать телефон */
+function frameGlow(c,x,y,S,col,a,p=0,w=1){
+  if(a<=0)return;c.save();c.lineJoin='round';
+  for(const[q,al]of[[.34,.07],[.24,.12],[.155,.2]]){c.strokeStyle=hex(col,al*a*(1+.35*p));c.lineWidth=S*q*w;c.beginPath();c.roundRect(x-S/2,y-S/2,S,S,S*.05);c.stroke()}
+  c.strokeStyle=hex(lite(col,.35),a);c.lineWidth=S*.06*w;c.strokeRect(x-S*.47,y-S*.47,S*.94,S*.94);c.restore()}
+/* лучи «Бриллианта»: лежат под фигурами, поэтому позицию не закрывают */
+function rays(c,x,y,S,t,edge){
+  const a=seg(t,T.hit,T.hit+260)*(1-inOut(seg(t,2100,2800)));if(a<=0)return;
+  const L=S*4.4*outC(seg(t,T.hit,T.hit+520)),r0=t/2600;c.save();c.translate(x,y);
+  for(let i=0;i<10;i++){const l=L*(.7+.3*rnd(i+3)),w=.075+.05*rnd(i+17),wh=i%3===2,g=c.createRadialGradient(0,0,S*.45,0,0,l);
+    const k=a*(.75+.25*Math.sin(t/240+i*1.7));g.addColorStop(0,wh?`rgba(255,240,205,${.8*k})`:`rgba(110,240,225,${.85*k})`);g.addColorStop(1,wh?'rgba(255,240,205,0)':'rgba(110,240,225,0)');
+    const q=r0+i*.6283+(rnd(i+50)-.5)*.25;c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.arc(0,0,l,q-w,q+w);c.closePath();c.fill()}
+  // К верхнему краю холста лучи гаснут, чтобы не было среза
+  c.translate(-x,-y);const f=c.createLinearGradient(0,edge,0,edge+S*.8);f.addColorStop(0,'#000');f.addColorStop(1,'rgba(0,0,0,0)');c.globalCompositeOperation='destination-out';c.fillStyle=f;c.fillRect(x-S*8,edge,S*16,S*.8);
+  c.restore()}
 /* под фигурами: след, подсветка поля, кольцо удара */
 function fxUnder(c,t,o){
   const S=o.S,[x0,y0]=mid(o,o.from),[x1,y1]=mid(o,o.to),m=inOut(seg(t,...T.move)),fade=1-seg(t,900,1500);
@@ -56,10 +71,9 @@ function fxUnder(c,t,o){
   }
   if(t>=T.hit){
     const k=seg(t,T.hit,T.hit+160),pulse=.5+.5*Math.sin((t-T.hit)/260);
-    glow(c,x1,y1,S*1.5,'90,235,220',.55*k*(.75+.25*pulse));
-    c.globalAlpha=k;const g=c.createLinearGradient(x1-S/2,y1-S/2,x1+S/2,y1+S/2);g.addColorStop(0,o.near?'#6e4d1c':'#ffdf9a');g.addColorStop(1,o.near?'#3d2a0c':'#cf963e');
-    c.fillStyle=g;c.fillRect(x1-S/2,y1-S/2,S,S);
-    c.strokeStyle='#8ff5e9';c.lineWidth=S*.045;c.strokeRect(x1-S/2,y1-S/2,S,S);
+    rays(c,x1,y1,S,t,o.y-S*1.75);
+    glow(c,x1,y1,S*1.5,'90,235,220',.4*k*(.75+.25*pulse));
+    frameGlow(c,x1,y1,S,'#6ff0e0',k,pulse);c.globalAlpha=1;
     for(const dl of [0,130]){const r=seg(t,T.hit+dl,T.hit+dl+620);
       if(r>0&&r<1){c.globalAlpha=(1-r)*.8;c.strokeStyle='#8ff5e9';c.lineWidth=S*.09*(1-r)+.5;c.beginPath();c.arc(x1,y1,S*(.5+1.55*outC(r)),0,7);c.stroke()}}
   }
@@ -71,10 +85,10 @@ function fxOver(c,t,o){
   const S=o.S,u=o.u,[x1,y1]=mid(o,o.to),H=u*1.06;
   const flash=1-seg(t,T.hit,T.hit+220);if(flash>0)glow(c,x1,y1,S*1.7,'255,255,255',.8*flash);
   c.save();
-  for(let i=0;i<20;i++){
-    const k=seg(t,T.hit+rnd(i)*60,T.hit+520+rnd(i+40)*420);if(k<=0||k>=1)continue;
-    const a=i/20*6.283+rnd(i+9)*.5,d=S*(.4+outC(k)*(1.1+rnd(i+70)*1.7));
-    star(c,x1+Math.cos(a)*d,y1+Math.sin(a)*d+S*.5*k*k,S*(.1+rnd(i+20)*.13)*(1-k*.6),1-k*k,i%3?'#a9fff4':'#ffdf9a');
+  for(let i=0;i<46;i++){
+    const late=i>=30,s0=T.hit+(late?350+rnd(i)*900:rnd(i)*70),k=seg(t,s0,s0+(late?700:560)+rnd(i+40)*480);if(k<=0||k>=1)continue;
+    const a=i*2.39996+rnd(i+9)*.5,d=S*(.55+outC(k)*(late?.5+rnd(i+70)*.9:1.2+rnd(i+70)*2.1)),x=x1+Math.cos(a)*d,y=y1+Math.sin(a)*d+S*.7*k*k,r=S*(.07+rnd(i+20)*.1)*(1-k*.5);
+    if(i%4===1){c.globalAlpha=(1-k*k);c.fillStyle='#e9fffb';c.beginPath();c.arc(x,y,r*.38,0,7);c.fill();c.globalAlpha=1}else star(c,x,y,r,1-k*k,i%3?'#a9fff4':'#ffdf9a');
   }
   c.font=`600 ${u*.47}px Manrope, sans-serif`;c.textBaseline='middle';
   const tw=c.measureText(o.text).width,gr=u*.34,full=u*.32+gr*2+u*.2+tw+u*.36;
@@ -148,7 +162,6 @@ const ICON={
  blunder(c,k){c.globalAlpha*=cl(k*3);c.translate(0,-(1-bounce(k))*1.6);c.scale(.0175,.0175);c.font='600 100px Manrope, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('??',0,6)},
 };
 function icon(c,cls,x,y,r,k,t,col){if(k<=0)return;c.save();c.translate(x,y);c.scale(r,r);c.fillStyle=c.strokeStyle=col;c.lineCap=c.lineJoin='round';ICON[cls](c,k,t);c.restore()}
-const CRACKS=[[[0,0],[.16,-.2],[.1,-.34],[.3,-.5]],[[0,0],[-.2,-.1],[-.3,-.22],[-.5,-.2]],[[0,0],[-.1,.2],[-.24,.28],[-.2,.5]],[[0,0],[.2,.12],[.3,.06],[.5,.22]],[[.16,-.2],[.32,-.16],[.5,-.24]],[[-.1,.2],[.08,.34],[.1,.5]]];
 const BOLT=[[0,0],[-.28,.3],[.2,.42],[-.16,.72],[0,1]];
 
 /* под фигурами */
@@ -160,13 +173,10 @@ function under(c,t,o,cls){
     if(LOUD[cls]&&f>0&&Math.hypot(X-x0,Y-y0)>1){const g=c.createLinearGradient(x0,y0,X,Y);g.addColorStop(0,hex(col,0));g.addColorStop(1,hex(col,.5*f));c.strokeStyle=g;c.lineCap='round';c.lineWidth=S*.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(X,Y);c.stroke()}}
   if(h>=0){
     const q=cl(h/150);let a=cls==='good'||cls==='forced'?.38:.62;
-    if(o.near)a=.28;
     if(cls==='dubious'&&h<900)a*=.55+.45*Math.sign(Math.sin(h/70));
-    if(cls==='blunder')glow(c,x,y,S*1.7,'229,60,50',.5*q*(1-.4*seg(t,...Z.out)));
+    if(cls==='blunder')glow(c,x,y,S*1.7,'229,60,50',.1*q);
     if(cls==='great')glow(c,x,y,S*1.4,'69,200,110',.5*q);
-    c.fillStyle=hex(col,a*q);c.fillRect(x-S/2,y-S/2,S,S);
-    if(LOUD[cls]){c.strokeStyle=hex(lite(col,.3),q);c.lineWidth=S*.04;c.strokeRect(x-S/2,y-S/2,S,S)}
-    if(cls==='mistake'){c.save();c.beginPath();c.rect(x-S/2,y-S/2,S,S);c.clip();c.globalAlpha=1-seg(t,...Z.out);c.strokeStyle='#1a0d04';c.lineWidth=S*.05;c.lineJoin='round';CRACKS.forEach((p,i)=>{const z=cl((h-(i>3?120:0))/200);if(z>0)trace(c,p.map(v=>[x+v[0]*S,y+v[1]*S]),z)});c.restore()}
+    frameGlow(c,x,y,S,col,q*Math.min(1,a/.62+(LOUD[cls]?.3:.12)),0,LOUD[cls]?1:.8);
     if(cls==='best'){const z=seg(t,Z.hit,1450);if(z<1){c.save();c.translate(x,y);c.rotate(z*.7);c.fillStyle=hex(lite(col,.35),.55*Math.sin(z*Math.PI));for(let i=0;i<10;i++){c.rotate(.6283);c.beginPath();c.moveTo(-S*.06,-S*.3);c.lineTo(0,-S*(1+.5*outC(z)));c.lineTo(S*.06,-S*.3);c.fill()}c.restore()}}
     const rings=cls==='great'?[0,120]:cls==='good'?[0]:[];
     for(const d of rings){const z=cl((h-d)/550);if(z>0&&z<1){c.strokeStyle=hex(lite(col,.25),(1-z)*.8);c.lineWidth=S*.08*(1-z)+.5;c.beginPath();c.arc(x,y,S*(.45+(cls==='good'?.55:1.2)*outC(z)),0,7);c.stroke()}}
@@ -189,12 +199,10 @@ function over(c,t,o,cls){
   }
   if(cls==='great'||cls==='best'){const n=cls==='great'?14:6;for(let i=0;i<n;i++){const z=cl((h-60-rnd(i)*120)/(420+rnd(i+30)*300));if(z<=0||z>=1)continue;const a=i/n*6.283+rnd(i+5),d=S*(.4+outC(z)*(.7+rnd(i+60)));star(c,x+Math.cos(a)*d,y+Math.sin(a)*d,S*(.1+rnd(i+9)*.08),1-z,lite(col,.5))}}
   if(cls==='dubious'){c.font=`600 ${S*.4}px Manrope, sans-serif`;c.textAlign='center';for(let i=0;i<4;i++){const z=cl((h-i*110)/640);if(z>0&&z<1){c.fillStyle=hex(hi,Math.sin(z*Math.PI)*.8);c.fillText('?',x+(i-1.6)*S*.42+Math.sin(z*6+i)*S*.12,y-S*(.2+z*1.1))}}c.textAlign='start'}
-  if(cls==='blunder'){ /* алмаз наоборот: появляется и рассыпается */
-    const a=cl(h/120),br=cl((t-900)/950);
-    if(br<1)FACETS.forEach(([ids],i)=>{const p=[...ids].map(q=>P[q]),mx=(p[0][0]+p[1][0]+p[2][0])/3,my=(p[0][1]+p[1][1]+p[2][1])/3,r=S*.62;
-      const jx=br?0:Math.sin(h/9+i)*S*.02*a;
-      c.save();c.globalAlpha=a*(1-br*br);c.translate(x+mx*r*(1+br*(2.6+rnd(i)*2))+jx,y-S*.1+my*r*(1+br)-S*1.1*br+S*(4.2+rnd(i+3)*1.5)*br*br);c.rotate(br*(i%2?5:-5)*(.5+rnd(i+8)));
-      poly(c,p.map(v=>[(v[0]-mx)*r,(v[1]-my)*r]));c.fillStyle=['#ff9d92','#d9483f','#ffc2ba','#c23a33','#8e2723','#c9413a','#f0786d','#7c1f1d'][i];c.fill();c.restore()});
+  if(cls==='blunder')for(let i=0;i<12;i++){ /* мелкие осколки рядом с фигурой */
+    const b0=rnd(i+4)*90,k=seg(t-900,b0,b0+560+rnd(i+14)*380);if(k<=0||k>=1)continue;
+    const sd=i%2?1:-1,a=sd>0?rnd(i+2)*1.5-.9:Math.PI+.9-rnd(i+2)*1.5,d=S*(.3+outC(k)*(.28+rnd(i+7)*.42)),r=S*(.05+rnd(i+13)*.06);
+    c.save();c.globalAlpha=1-k**3;c.translate(x+Math.cos(a)*d,y+Math.sin(a)*d+S*.55*k*k);c.rotate(a+k*sd*2.4);poly(c,[[-r,-r*.35],[r*1.1,-r*.6],[r*.5,r*.75]]);c.fillStyle=i%3?'#E8453A':'#ff9a8c';c.fill();c.restore();
   }
   if(LOUD[cls]){
     c.font=`600 ${u*.47}px Manrope, sans-serif`;c.textBaseline='middle';c.textAlign='start';
@@ -235,11 +243,50 @@ const plan=cls=>cls==='brilliant'?T:LOUD[cls]?A:B;
 // Фигуру двигает сама доска, поэтому начинаем почти с удара: след успевает догнать фигуру
 const start=cls=>plan(cls).hit-(cls==='brilliant'?220:LOUD[cls]?150:0);
 const time=cls=>plan(cls).out[1]-start(cls);
-const DIM={brilliant:.42,blunder:.42,great:.3,forced:.38,mistake:.2};
-// Цвет фигуры почти совпадает с цветом клетки: золотые фигуры на золоте и на жёлтом
-const near=(side,cls)=>{const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),p=getComputedStyle(document.documentElement).getPropertyValue(side==='w'?'--wp':'--bp').trim();
-  if(!/^#[0-9a-f]{6}$/i.test(p))return false;const a=rgb(p),b=rgb(cls==='brilliant'?'#e7bb6c':color(cls));return Math.hypot(...a.map((v,i)=>v-b[i]))<95};
+const DIM={brilliant:.42,great:.3,forced:.38};
 const runs=new WeakMap();
+/* ---------- Трещины на самой фигуре: «Ошибка» и «Зевок» ----------
+   Рисунок фигуры в клетке делится на части по линиям излома, всё движение в style.css. Держатся до следующего хода */
+const CRACK={mistake:1,blunder:1};
+// Линии по полю рисунка: ширина 0–100, высота от -26 (верх) до 136 (низ)
+const ONE=[[-14,90],[20,76],[38,66],[53,80],[74,58],[114,46]],MAIN=[[58,-34],[50,-4],[60,22],[45,46],[58,70],[46,94],[57,114],[46,142]];
+const L1=[MAIN[3],[30,36],[14,42],[-14,34]],L2=[MAIN[5],[32,86],[16,96],[-14,92]],R1=[MAIN[2],[74,32],[88,24],[114,30]],R2=[MAIN[4],[68,84],[84,78],[114,88]];
+const HAIR=[[MAIN[1],[38,6],[33,16]],[MAIN[6],[72,120],[84,117]],[[32,86],[36,104],[28,114]],[[74,32],[70,46],[77,56]]];
+const back2=(a,...z)=>[...a.slice(1).reverse(),...z];
+// Часть фигуры: контур, сдвиг по x и y, поворот в градусах
+const PART={mistake:[[[...ONE,[114,-60],[-14,-60]],-1.5,-3,-2],[[...ONE,[114,170],[-14,170]],0,0,0]],
+  blunder:[[[...MAIN.slice(0,4),...L1.slice(1),[-14,-60]],-4.3,-2.5,-3.2],[[...MAIN.slice(3,6),...L2.slice(1),...back2(L1)],-3.1,0,1.8],[[...MAIN.slice(5),[-14,142],...back2(L2)],-1.9,0,0],
+    [[...MAIN.slice(0,3),...R1.slice(1),[114,-60]],4.3,-1.2,3.6],[[...MAIN.slice(2,5),...R2.slice(1),...back2(R1)],3.7,.6,-1.8],[[...MAIN.slice(4),[114,142],...back2(R2)],2.2,0,0]]};
+const LINES={mistake:[[ONE,7.5,0]],blunder:[[MAIN,6,0],...[L1,R1,L2,R2].map(l=>[l,5,.35]),...HAIR.map(l=>[l,2.8,.6])]};
+let uid=0;
+/* mode: '' трескается сейчас, 'still' уже треснула, 'heal' срастается */
+function crack(svg,cls,mode,wait=0,speed=1){
+  if(!svg||svg.crk)return;
+  const [rim,body,mark]=[...svg.children].map(e=>e.innerHTML),flat=svg.classList.contains('set-1'),n=`crk${++uid}`;
+  const pt=([x,y])=>`${x} ${(flat?(y+26)*96/162:y).toFixed(1)}`,d=p=>'M'+p.map(pt).join('L');
+  svg.crk=svg.innerHTML;
+  svg.innerHTML=`<defs><clipPath id="${n}">${body}</clipPath>${PART[cls].map((p,i)=>`<clipPath id="${n}-${i}"><path d="${d(p[0])}z"/></clipPath>`).join('')}</defs>`
+    +`<g class="rim">${rim}</g><g class="core">${body}</g>`
+    +PART[cls].map(([,x,y,a],i)=>`<g class="shard${i>2?' far':''}" style="--go:translate(${x}px,${y}px) translate(50px,60px) rotate(${a}deg) translate(-50px,-60px)"><g clip-path="url(#${n}-${i})"><g class="rim">${rim}</g><g class="body">${body}</g><g class="mark">${mark}</g></g></g>`).join('')
+    +`<g class="split" clip-path="url(#${n})">${LINES[cls].map(([p,w,at])=>`<path d="${d(p)}" pathLength="1" style="--at:${at};stroke-width:${flat?w*.68:w}"/>`).join('')}</g>`;
+  svg.style.setProperty('--w',`${Math.round(wait)}ms`);svg.style.setProperty('--k',1/speed);
+  svg.classList.add('crk','crk-'+cls);if(mode)svg.classList.add(mode);
+}
+function whole(svg){if(!svg?.crk)return;svg.innerHTML=svg.crk;svg.crk=null;svg.classList.remove('crk','crk-mistake','crk-blunder','still','heal')}
+const svgAt=(board,sq)=>board.piece(sq)?.firstElementChild;
+/* Доска перерисована: трещины остаются, пока стоит та же позиция, а после следующего хода фигура срастается */
+function sync(board){
+  const {pos,last,badges=[]}=board.s,old=board.crk,ply=last&&badges.find(b=>b.sq===last.to&&b.ply!==undefined&&CRACK[b.cls]);
+  if(old&&old.pos===pos)return crack(svgAt(board,old.sq),old.cls,'still');
+  if(old){
+    const r=runs.get(board),svg=svgAt(board,old.sq);board.crk=null;
+    if(r&&CRACK[r.cls])stop(board);
+    if(svg&&pos.b[old.sq]===old.x&&!document.documentElement.classList.contains('calm')&&last?.to!==old.sq){whole(svg);crack(svg,old.cls,'heal');setTimeout(()=>whole(svg),420)}
+  }
+  if(ply&&pos.b[ply.sq]){board.crk={pos,sq:ply.sq,cls:ply.cls,x:pos.b[ply.sq]};crack(svgAt(board,ply.sq),ply.cls,'still')}
+}
+// Взятая фигура уходит с доски вместе с трещинами
+const eaten=(old,el,sq,x)=>{if(old&&old.sq===sq&&old.x===x)crack(el?.firstElementChild,old.cls,'still')};
 function canvas(cl){const e=document.createElement('canvas');e.className='fx '+cl;e.setAttribute('aria-hidden','true');return e}
 function reset(r){
   cancelAnimationFrame(r.raf);clearTimeout(r.timer);r.board.host.style.transform='';r.board.host.parentElement?.classList.remove('loud');
@@ -259,30 +306,30 @@ function play(board,m,cls,{stay=false,delay=0,speed=1}={}){
   for(const e of[r.low,r.top]){e.width=w*dpr;e.height=h*dpr;e.style.cssText=`left:${-g}px;top:${-up}px;width:${w}px;height:${h}px`}
   board.pcs.before(r.low);board.host.append(r.top);runs.set(board,r);field.classList.toggle('loud',!!LOUD[cls]);
   const a=r.low.getContext('2d'),b=r.top.getContext('2d'),name=Coach.CLASSES[cls].name;
-  const o={S,u,x:g,y:up,from:board.xy(m.from),to:board.xy(m.to),text:name+(cls==='brilliant'||cls==='great'?'!':''),dpr,near:near(side,cls)},br=cls==='brilliant',Z=plan(cls);
+  if(CRACK[cls]){const svg=svgAt(board,m.to);whole(svg);board.crk={pos:board.s.pos,sq:m.to,cls,x:board.s.pos.b[m.to]};crack(svg,cls,'',(plan(cls).hit-start(cls)+delay)/speed,speed)}
+  const o={S,u,x:g,y:up,from:board.xy(m.from),to:board.xy(m.to),text:name+(cls==='brilliant'||cls==='great'?'!':''),dpr},br=cls==='brilliant',Z=plan(cls);
   const frame=t=>{
     for(const c of[a,b]){c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h)}
     br?fxUnder(a,t,o):under(a,t,o,cls);
     const da=(DIM[cls]||0)*seg(t,Z.hit,Z.hit+250)*(1-seg(t,...Z.out));
-    if(da>0){const[X,Y]=mid(o,o.to);b.fillStyle=cls==='blunder'?`rgba(30,4,4,${da*1.2})`:`rgba(6,8,10,${da})`;b.beginPath();b.rect(g,up,W,W);b.rect(X+S/2,Y-S/2,-S,S);b.fill('evenodd')}
+    if(da>0){const[X,Y]=mid(o,o.to);b.fillStyle=`rgba(6,8,10,${da})`;b.beginPath();b.rect(g,up,W,W);b.rect(X+S/2,Y-S/2,-S,S);b.fill('evenodd')}
     br?fxOver(b,t,o):over(b,t,o,cls);
     const q=badge(r);if(q)q.style.visibility='hidden';
   };
   // Толчок доски и движение самой фигуры
   const act=t=>{
-    const h=t-Z.hit;let X=0,Y=0,dx=0,rot=0,big=1;
+    const h=t-Z.hit;let X=0,Y=0,rot=0,big=1;
     if(br&&h>0&&h<260)Y=Math.sin(h/26)*S*.05*(1-h/260);
     if(cls==='great'){Y=damp(t,Z.hit,260,2)*S*.05;big=1+.16*Math.sin(cl(h/320)*Math.PI)}
     if(cls==='best')big=1+.1*Math.sin(cl(h/380)*Math.PI);
     if(cls==='dubious')rot=damp(t,Z.hit,1000,3)*.28;
-    if(cls==='mistake')dx=damp(t,Z.hit,480,5)*S*.13;
-    if(cls==='blunder'){X=damp(t,900,420,4)*S*.12;Y=damp(t,900,420,3)*S*.06;rot=bounce(seg(t,900,1350))*1.45*(1-inOut(seg(t,...Z.out)))}
+    if(cls==='blunder')X=damp(t,880,260,3)*S*.05;
     board.host.style.transform=X||Y?`translate(${X}px,${Y}px)`:'';
     const svg=board.piece(m.to)?.firstElementChild;
-    if(svg){svg.style.transformOrigin='50% 86%';svg.style.transform=dx||rot||big!==1?`translateX(${dx}px) rotate(${rot}rad) scale(${big})`:''}
+    if(svg){svg.style.transformOrigin='50% 86%';svg.style.transform=rot||big!==1?`rotate(${rot}rad) scale(${big})`:''}
   };
   // Конец: метку в углу дальше показывает сама доска, в отчёте остаётся и цвет клетки
-  const done=()=>{reset(r);r.top.remove();if(stay)return;r.low.classList.add('gone');r.timer=setTimeout(()=>{if(runs.get(board)===r)stop(board)},300)};
+  const done=()=>{reset(r);r.top.remove();if(stay||CRACK[cls])return;r.low.classList.add('gone');r.timer=setTimeout(()=>{if(runs.get(board)===r)stop(board)},300)};
   if(document.documentElement.classList.contains('calm')){frame(Z.out[0]-60);r.timer=setTimeout(()=>{frame(Z.out[1]);done()},(LOUD[cls]?2400:900)/speed);return}
   const t0=performance.now(),s0=start(cls)-delay;r.end=t0+(Z.out[1]-s0)/speed;
   const tick=n=>{
@@ -296,5 +343,5 @@ function play(board,m,cls,{stay=false,delay=0,speed=1}={}){
 }
 // Сколько мс осталось до конца анимации на этой доске
 const left=board=>Math.max(0,(runs.get(board)?.end||0)-performance.now());
-return{play,stop,time,left,LOUD};
+return{play,stop,time,left,LOUD,sync,eaten};
 })();

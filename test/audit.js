@@ -132,6 +132,8 @@ async page => {
     async 'варианты движка разные'() {
       const errors = [], p = await open(await fresh(), errors), out = await p.evaluate(async () => {
         const g = '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5', { moves } = Logic.parsePgn(g); let twice = 0, few = 0, n = 0;
+        // Первый поиск после запуска уходит на разогрев: за 15 мс движок успевает посмотреть одну позицию
+        await Engine.search({ base: C.START, turn: 'w', movetime: 500 });
         // Движок останавливают посреди глубины, поэтому берём много коротких и разных пауз
         for (let k = 0; k <= moves.length; k++) for (const ms of [15, 40, 90, 170]) { const r = await Engine.search({ base: C.START, moves: moves.slice(0, k), turn: k % 2 ? 'b' : 'w', multipv: 3, movetime: ms }), u = r.lines.map(l => l.uci); n++; twice += new Set(u).size < u.length; few += u.length < 3; }
         return { n, twice, few };
