@@ -6,7 +6,7 @@ const of = (a, b) => T('{a} из {b}', { a, b });
 const onDay = d => new Date(d).toLocaleDateString(I18N.lang, { day: 'numeric', month: 'long' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const DEV = 'rusy4aa', VERSION = '1.1';
+const DEV = 'rusy4aa', VERSION = '1.2';
 
 // ── Состояние ────────────────────────────────────────────
 // Партии лежат отдельно: их много, а остальное сохраняется после каждого хода
@@ -14,10 +14,11 @@ const KEY = 'chess.v1', GAMES = KEY + '.games', MAX_GAMES = 500;
 const EMPTY = {
   xp: 0, days: {}, today: null, daily: '', rush: 0, lessons: {}, games: [], current: null,
   elo: 800, hist: [800], own: [], lines: {}, medals: {}, stat: { ...Logic.STAT }, moved: false, strict: false, weekBonus: '', rep: {},
+  upd: { day: '', seen: '', info: null }, // обновление: когда спрашивали, о какой версии уже сказали, что нашли
   nav: 0, // фигура на кнопке «Играть»
   puzzle: { rating: 800, solved: 0, failed: 0, debt: 0, seen: [], hist: [800], wrong: [] },
   // faces: куда вдвоём смотрят фигуры. 4 каждая сторона к своему игроку, 0 все вниз, к ходящему: 1 фигуры плавно, 2 фигуры сразу, 3 вся доска
-  set: { look: 3, theme: 0, pieces: 0, hints: true, last: true, chk: true, undo: true, taken: true, faces: 4, icon: true, bot: 'timur', side: 'w', duo: false, clock: 0, sound: true, vibro: true, anim: true, live: true, bar: false, coords: true, remind: true, from: 10, to: 21, times: 1 },
+  set: { look: 3, theme: 0, pieces: 0, hints: true, last: true, chk: true, undo: true, taken: true, faces: 4, icon: true, bot: 'timur', side: 'w', duo: false, clock: 0, sound: true, vibro: true, anim: true, live: true, bar: false, coords: true, remind: true, from: 10, to: 21, times: 1, news: true },
 };
 // Новичку первым предлагаем Тавика. В старых записях и копиях без выбранного соперника остаётся прежний
 const OLD = { ...EMPTY, set: { ...EMPTY.set, bot: 'lada', coords: false } };
@@ -178,7 +179,7 @@ const ICON = {
   out: '<path d="M10.500 5.500H5.500v13h13v-5M14 4.500h5.500V10M19.500 4.500l-8.500 8.500"/>', back: '<path d="M19 12H5.500M11.500 5.500 5 12l6.500 6.500"/>', prev: '<path d="M14.500 6l-6 6 6 6"/>', next: '<path d="M9.500 6l6 6-6 6"/>', bulb: '<path class="f" d="M12 2.500a7 7 0 0 0-4 12.700V17h8v-1.800a7 7 0 0 0-4-12.700zM8.500 18.500h7V20h-7zM10 21h4v1h-4z"/>',
   eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>', scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
   rotate: '<path d="M8 4.500v15M4 15.500l4 4 4-4M16 19.500v-15M12 8.500l4-4 4 4"/>', flag: '<path d="M6 21V3.500"/><path class="f" d="M7 4l13 5-13 5z"/>', check: '<path d="M5 12.500 10 17l9-10"/>', clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.500 2M10 2.500h4"/>',
-  close: '<path d="M7 7l10 10M17 7 7 17"/>', undo: '<path d="M8.500 4.500 4 9l4.500 4.500M4.500 9H14a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="M15.500 4.500 20 9l-4.500 4.500M19.500 9H10a5.500 5.500 0 0 0 0 11h4"/>',
+  off: '<path d="M4 9.500a12 12 0 0 1 16 0M7.500 13.500a7 7 0 0 1 9 0M4.500 4l15 16"/><circle class="f" cx="12" cy="18" r="1.600"/>', close: '<path d="M7 7l10 10M17 7 7 17"/>', undo: '<path d="M8.500 4.500 4 9l4.500 4.500M4.500 9H14a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="M15.500 4.500 20 9l-4.500 4.500M19.500 9H10a5.500 5.500 0 0 0 0 11h4"/>',
   menu: '<path class="f" d="M5 6h14v2.400H5zM5 10.800h14v2.400H5zM5 15.600h14V18H5z"/>', home: '<path class="f" d="M12 4 3.500 11.500H6V20h4.500v-5h3v5H18v-8.500h2.500z"/>',
   pause: '<path class="f" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/>', one: '<circle class="f" cx="12" cy="8" r="4.200"/><path class="f" d="M3.500 20c0-4.200 4-6 8.500-6s8.500 1.800 8.500 6z"/>', duo: '<circle class="f" cx="9" cy="9.500" r="3.600"/><path class="f" d="M1.500 20c0-3.800 3.300-5.500 7.500-5.500s7.500 1.700 7.500 5.500zM13.700 6a3.600 3.600 0 1 1 1.200 6.500 5.500 5.500 0 0 0-1.200-6.500zM17.500 14.200c3 .4 5 2 5 4.800h-4.300a6.500 6.500 0 0 0-2.700-4.800z"/>',
   board: '<path class="f" d="M4 4h8v8H4zM12 12h8v8h-8z"/><path d="M4 4h16v16H4z"/>',
@@ -266,6 +267,9 @@ function melt(el, look = '') {
   if (calm.matches || !el.childElementCount) return;
   const r = el.getBoundingClientRect(), g = el.cloneNode(true), y = el.scrollTop;
   for (const e of [g, ...g.querySelectorAll('[id]')]) e.removeAttribute('id');
+  // Рисунок холста вместе с узлом не копируется
+  const was = el.querySelectorAll('canvas');
+  g.querySelectorAll('canvas').forEach((e, i) => was[i].width && was[i].height && e.getContext('2d').drawImage(was[i], 0, 0));
   g.classList.add('melt');
   g.inert = true;
   g.style.cssText = `${look};left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px`;
@@ -290,6 +294,7 @@ function go(name, arg, from, tap) {
   view.className = 'view v-' + name;
   SCREENS[name](arg);
   view.scrollTop = 0;
+  if (name === 'play') Update.offer();
 }
 // Вкладки внутри экрана: плашка переезжает под открытую вкладку
 const ears = (act, now, list) => `<div class="ears" role="tablist" style="--n:${list.length};--i:${list.findIndex(([k]) => k === now)}"><i></i>${list.map(([k, t, i]) => `<button role="tab" aria-selected="${k === now}" data-do="${act}:${k}">${i ? ic(i) : ''}<span>${t}</span></button>`).join('')}</div>`;
@@ -476,7 +481,7 @@ SCREENS.game = g => {
 // Приложение свёрнуто или экран погас: часы стоят, партия сохранена вместе с временем
 let away = false;
 window.onAway = () => { away = true; if (G && !G.over && G.moves.length) keep(G); flushSpare(); };
-const onReturn = () => { away = false; if (G) G.at = performance.now(); };
+const onReturn = () => { away = false; if (G) G.at = performance.now(); Update.daily(); Update.offer(); };
 document.addEventListener('visibilitychange', () => (document.hidden ? onAway() : onReturn()));
 
 // Часы стоят, пока не сделано по ходу. Долгая заминка телефона считается за секунду
@@ -776,16 +781,16 @@ function finish(g) {
   Feel.ending(g.board, loser).then(() => {
     if (G !== g) return;
     ask(resultCard(rec, rating) + btns + `<button class="shut" data-pick="" aria-label="${T('Посмотреть доску')}">${ic('close')}</button>`, v => v && g.act(v), 'result');
+    Final.play(sheet, { set: S.set.pieces, theme: S.set.theme });
   });
 }
 
-// Итог партии: победитель стоит, король проигравшего лежит, как на доске. Кончилось время — стоят оба, но проигравший в тени
+// Итог партии: сценку сверху рисует final.js. «Вдвоём» выигравший показан как свой
 function resultCard(rec, { elo, diff, note, xp }) {
-  const win = rec.win, king = (c, look) => `<span class="${look}">${Pieces.svg(c === 'w' ? 'K' : 'k')}</span>`, foe = C.other(win || rec.side);
-  const duel = win ? king(win, 'up') + king(foe, rec.why === 'время вышло' ? 'late' : 'down') : king(rec.side, 'even') + '<b>½ : ½</b>' + king(foe, 'even');
+  const kind = rec.bot === 'duo' ? (rec.win ? 'w' : 'd') : outcome(rec)[1], own = (rec.bot === 'duo' && rec.win) || rec.side;
   const cell = (name, v, more = '') => `<div><dt>${name}</dt><dd>${v}${more}</dd></div>`;
   const cells = rec.acc === null ? '' : cell(T('Точность'), rec.acc + '%') + (elo ? cell(T('Эло'), elo, diff ? `<em class="${diff < 0 ? 'less' : ''}">${diff < 0 ? '−' : '+'}${Math.abs(diff)}</em>` : '') : '') + cell(T('Ходов'), Math.ceil(rec.moves.length / 2));
-  return `<div class="duel ${rec.bot === 'duo' ? (win ? 'w' : 'd') : outcome(rec)[1]}">${duel}</div><h2>${outcome(rec)[0]}</h2><p>${T(rec.why)[0].toUpperCase() + T(rec.why).slice(1)}${xp ? ` <em>${T('+{n} опыта', { n: xp })}</em>` : ''}</p>${cells && `<dl>${cells}</dl>`}${note ? `<p class="note">${note}</p>` : ''}`;
+  return `${Final.html(kind, own, rec.why === 'время вышло')}<h2>${outcome(rec)[0]}</h2><p>${T(rec.why)[0].toUpperCase() + T(rec.why).slice(1)}${xp ? ` <em>${T('+{n} опыта', { n: xp })}</em>` : ''}</p>${cells && `<dl>${cells}</dl>`}${note ? `<p class="note">${note}</p>` : ''}`;
 }
 
 // ── Отчёты ───────────────────────────────────────────────
@@ -1329,6 +1334,7 @@ SCREENS.settings = () => {
       <div class="opt sw"><span>${T('Сколько раз в день')}</span><select data-set="times" aria-label="${T('Сколько раз в день')}">${[1, 2, 3].map(n => `<option ${s.times === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       ${window.Phone ? `<div class="opt">${Phone.notifyOk() ? '' : `<button class="btn wide" data-do="allow">${T('Разрешить уведомления')}</button>`}<button class="btn ghost wide" data-do="testnote">${T('Пример уведомления')}</button></div>` : ''}
       <div class="opt"><h3>${T('Копия прогресса')}</h3><p class="note">${T('Партии, рейтинг, уроки и награды в одном файле. Сохраните его перед сменой телефона.')}</p><button class="btn wide" data-do="backup">${T('Сохранить в файл')}</button><button class="btn ghost wide" data-do="restore">${T('Восстановить')}</button><button class="btn ghost wide warn" data-do="wipe">${T('Удалить весь прогресс')}</button></div>
+      ${Update.row()}
       <div class="opt legal"><h3>${T('О приложении')}</h3><p>${T('Соперники и разбор работают на движке Stockfish 19, задачи и названия дебютов взяты из открытых баз Lichess.')}</p><button class="btn ghost wide" data-do="licenses">${T('Лицензии')}</button></div>
       <div class="dev"><small>${T('Разработчик')}</small><button class="btn ghost" data-do="author" aria-label="${T('{name}, профиль на GitHub, откроется в браузере', { name: DEV })}">${DEV}${ic('out')}</button><small>${T('Шахматы, версия {n}', { n: VERSION })}</small></div>`,
   }[setTab]()}</div>`;
@@ -1365,7 +1371,9 @@ function applySettings() {
 DO.settings = () => { const g = G; go('settings', undefined, 'resume'); if (g && !g.over && !g.moves.length) keep(g); };
 DO.testnote = () => Phone.test();
 // Адрес профиля для телефона записан в Screen.java: страница не может открыть через мост любую другую ссылку
-DO.author = () => (window.Phone ? Phone.author() : window.open(`https://github.com/${DEV}`, '_blank', 'noopener'));
-window.onNoBrowser = () => toast(T('<b>Не нашёлся браузер</b>Адрес профиля: {link}', { link: `github.com/${DEV}` }), 'error');
+DO.author = () => ((wanted = `github.com/${DEV}`), window.Phone ? Phone.author() : window.open(`https://github.com/${DEV}`, '_blank', 'noopener'));
+// Что открывали последним: профиль или страницу новой версии
+let wanted = `github.com/${DEV}`;
+window.onNoBrowser = () => toast(T('<b>Не нашёлся браузер</b>Адрес страницы: {link}', { link: wanted }), 'error');
 DO.wipe = () => confirmSheet(T('Удалить весь прогресс?'), T('Опыт, партии, рейтинг и уроки пропадут навсегда.'), T('Удалить'), () => { const { lang } = S.set; S = structuredClone(EMPTY); S.set.lang = lang; saveGames(); applySettings(); go('play'); }, 'wipe');
 Dock.init(TABS);

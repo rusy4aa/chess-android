@@ -178,6 +178,7 @@ window.onFile = text => {
   try { got = Logic.unpack(text, OLD, id => !!botBy(id)); } catch (e) { return toast(`<b>${T('Копия не открылась')}</b>${e.message}`, 'error'); }
   confirmSheet(T('Восстановить прогресс?'), T('В копии {count} и {n} опыта. Всё, что сейчас в приложении, будет заменено.', { count: `${got.games.length} ${plural(got.games.length, 'партия', 'партии', 'партий')}`, n: got.xp }), T('Восстановить'), async () => {
     got.set.lang = S.set.lang; // язык выбирают на этом телефоне, копия его не меняет
+    got.upd = S.upd;
     const back = swapAll(got), fail = () => toast(T('<b>Восстановить не получилось</b>Ваш прогресс остался прежним'), 'error');
     if (!back) return fail();
     try { await upgrade(); } catch (e) {

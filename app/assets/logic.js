@@ -219,7 +219,8 @@
   }
 
   // ── Копия прогресса ──
-  const pack = S => JSON.stringify({ kind: 'chess-backup', v: 1, date: new Date().toISOString(), state: S });
+  // Найденное обновление в копию не кладём: оно про этот телефон, а текст там из сети
+  const pack = S => JSON.stringify({ kind: 'chess-backup', v: 1, date: new Date().toISOString(), state: { ...S, upd: undefined } });
   // Файл мог кто-то изменить: пускаем только данные той же формы, без разметки, с партиями по правилам
   function unpack(text, empty, okBot) {
     let f;
@@ -228,6 +229,7 @@
     const bad = () => { throw new Error(T('Копия повреждена, прогресс не изменён')); };
     // Опыт есть в любой копии. Без него файл пустой и только стёр бы прогресс
     if (!(f.state.xp >= 0)) bad();
+    delete f.state.upd;
     (function walk(x, d) {
       if (d > 8) bad();
       if (typeof x === 'string') { if (/[<>&"'`]/.test(x)) bad(); } else if (x && typeof x === 'object') for (const k in x) { walk(k, d); walk(x[k], d + 1); }

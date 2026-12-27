@@ -48,7 +48,7 @@ public class Screen extends Activity {
     /** Вторая копия прогресса пишется по очереди и не задерживает игру. */
     private static final ExecutorService DISK = Executors.newSingleThreadExecutor();
     private WebView web;
-    private boolean shown, gone, awake;
+    private boolean shown, gone, awake, checking;
     /** intro: запуск со значка, страница покажет заставку. held: системная заставка ждёт первый кадр нашей, covered: цвета панелей меняем позже. */
     private volatile boolean intro, held, covered;
     private volatile String startAt = "", toSave;
@@ -73,6 +73,8 @@ public class Screen extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
+        // Разрешение на интернет нужно только классу Update, сама страница в сеть не ходит, как и раньше
+        s.setBlockNetworkLoads(true);
         zoomText();
         web.setWebViewClient(new Files());
         web.addJavascriptInterface(new Bridge(), "Phone");
@@ -196,10 +198,28 @@ public class Screen extends Activity {
         });
     }
 
+    private void browse(String url) {
+        runOnUiThread(() -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+            } catch (ActivityNotFoundException e) {
+                web.evaluateJavascript("onNoBrowser()", null);
+            }
+        });
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private class Files extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-            if (!HOST.equals(r.getUrl().getHost())) return null;
+            if (!HOST.equals(r.getUrl().getHost())) return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", null, null);
             String path = r.getUrl().getPath().substring(1);
             String type = path.endsWith(".html") ? "text/html" : path.endsWith(".css") ? "text/css" : path.endsWith(".js") ? "text/javascript"
                     : path.endsWith(".json") ? "application/json" : path.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
@@ -430,16 +450,33 @@ public class Screen extends Activity {
             });
         }
 
-        /** Профиль разработчика в браузере телефона. Адрес постоянный, разрешение на интернет для этого не нужно. */
+        /** Профиль разработчика в браузере телефона. Адрес постоянный. */
         @JavascriptInterface
         public void author() {
+            browse(AUTHOR);
+        }
+
+        /** Есть ли новая версия. Ответ придёт в onUpdate(state, info), второй запрос поверх первого не отправляем. */
+        @JavascriptInterface
+        public void checkUpdate() {
             runOnUiThread(() -> {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR)).addCategory(Intent.CATEGORY_BROWSABLE));
-                } catch (ActivityNotFoundException e) {
-                    web.evaluateJavascript("onNoBrowser()", null);
-                }
+                if (checking) return;
+                checking = true;
+                String mine = version();
+                new Thread(() -> {
+                    String js = "window.onUpdate&&onUpdate(" + Update.check(mine) + ")";
+                    runOnUiThread(() -> {
+                        checking = false;
+                        if (!isDestroyed()) web.evaluateJavascript(js, null);
+                    });
+                }).start();
             });
+        }
+
+        /** Страница последнего выпуска. Адрес постоянный, из ответа сети его не берём. */
+        @JavascriptInterface
+        public void openUpdate() {
+            browse(Update.PAGE);
         }
 
         @JavascriptInterface

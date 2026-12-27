@@ -160,5 +160,5 @@ const Intro = (() => {
     try { const s = JSON.parse(localStorage.getItem('chess.v1')).set; if (s.look === 3) set = { ...set, ...s }; } catch { /* первый запуск */ }
     if (phone.fresh() && set.anim !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches) show(set, phone.middle()); else paintBars();
   }
-  return { go, stop, frame, setup, END };
+  return { go, stop, frame, setup, END, piece, star, glow, foot, unit, rgba, blend };
 })();

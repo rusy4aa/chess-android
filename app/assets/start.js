@@ -18,8 +18,10 @@ Promise.all([json('puzzles'), json('openings'), json('lessons'), english('openin
   // Из виджета и напоминания игрок идёт к задаче или партии, язык спросим при обычном запуске
   if (!at) Lang.first();
   started = true;
+  Update.daily();
   if (at === 'daily') DO.daily();
   else if (at === 'game' && S.current) DO.resume();
+  Update.offer(); // после переходов: из виджета и напоминания окно не нужно
   if (rescued) Intro.stop();
   if (rescued) toast(T('<b>Прогресс восстановлен</b>Запись повредилась, данные взяты из второй копии'), 'repeat');
   Engine.start().catch(e => { console.error(e); toast(T('<b>Движок не запустился</b>Обновите Android System WebView'), 'error'); });

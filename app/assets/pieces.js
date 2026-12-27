@@ -24,23 +24,23 @@ const Pieces = (() => {
     n: '<path class="ln" d="M35 31C39 32 43 30 45 27M25 38L34 50" stroke-width="4.5"/>',
     b: '<path class="ln" d="M46 47L64 29.5" stroke-width="4.5"/>',
   };
-  // Стража, контуры на поле «Силуэта»: усатый король, ферзь с лицом, крепость, слон в капюшоне, строгий конь, пешка в шлеме
-  const STRAZHA_FOOT = 'M14 106H86q6 0 6 8H94q6 0 6 6V130q0 6-6 6H6q-6 0-6-6V120q0-6 6-6H8q0-8 6-8z';
+  // Стража, контуры на поле «Силуэта»: король с круглой короной, крестом и щитом, ферзь с зубчатой короной и тонкой талией, башня с воротами, слон в митре, конь с гребнем, стражник в каске
+  const STRAZHA_FOOT = 'M10 113H90q4 0 5 4l5 13v6H0v-6l5-13q1-4 5-4z';
   const STRAZHA = {
-    p: ['M46 8H54V18H46z', 'M50 14C74 14 82 34 80 56C80 72 84 80 90 90V110H10V90C16 80 20 72 20 56C18 34 26 14 50 14z', STRAZHA_FOOT],
-    r: ['M8-8H27V4H40V-8H60V4H73V-8H92V26L82 36V84L88 110H12L18 84V36L8 26z', STRAZHA_FOOT],
-    n: ['M48-24L62-6C84 2 96 22 95 52C95 76 90 94 88 110H16C16 88 34 78 44 56L31 60L20 72C8 72 0 62 2 50L20 16L38-2z', STRAZHA_FOOT],
-    b: ['M50-26a8 8 0 0 1 5 14C78 4 86 34 82 62C80 80 84 96 90 110H10C16 96 20 80 18 62C14 34 22 4 45-12A8 8 0 0 1 50-26z', STRAZHA_FOOT],
-    q: ['M26 38L1 2L24 14L27-12L40 9L50-19L60 9L73-12L76 14L99 2L74 38z', 'M50-26a7 7 0 1 1-.1 0z', 'M27-19a6 6 0 1 1-.1 0zM73-19a6 6 0 1 1-.1 0zM2-6a6 6 0 1 1-.1 0zM98-6a6 6 0 1 1-.1 0z', 'M26 34H74C78 56 74 72 62 82C66 94 76 100 88 110H12C24 100 34 94 38 82C26 72 22 56 26 34z', STRAZHA_FOOT],
-    k: ['M45 6V-7H34V-17H45V-26H55V-17H66V-7H55V6z', 'M12 38L8 4L31 15L50 0L69 15L92 4L88 38z', 'M17 34H83V62C92 76 92 94 86 110H14C8 94 8 76 17 62z', STRAZHA_FOOT],
+    p: ['M50 0L56 12C70 14 78 25 80 40H88q5 0 5 5t-5 5H12q-5 0-5-5t5-5H20C22 25 30 14 44 12z', 'M27 54H73V64C73 74 68 80 62 84C76 88 84 98 86 109H14C16 98 24 88 38 84C32 80 27 74 27 64z', STRAZHA_FOOT],
+    r: ['M8-14H28V0H40V-14H60V0H72V-14H92V20L82 32H18L8 20z', 'M20 36H80L86 109H14z', STRAZHA_FOOT],
+    n: ['M36-25L52-8L68-8L69 4L82 4L80 17L92 20L87 32L98 40L91 52L97 64L89 74C88 88 89 98 90 109H18C18 90 32 80 42 62C35 65 29 68 24 77L9 73C1 67-1 58 4 49L22 12C25 4 30-3 35-7z', STRAZHA_FOOT],
+    b: ['M50-26C70-10 82 12 75 42H25C18 12 30-10 50-26z', 'M20 46H80V57H20z', 'M33 61H67C68 82 76 97 88 109H12C24 97 32 82 33 61z', STRAZHA_FOOT],
+    q: ['M24 42L2-2L27 16L27-14L42 12L50-20L58 12L73-14L73 16L98-2L76 42z', 'M50-27a7 7 0 1 1-.1 0zM27-22a6 6 0 1 1-.1 0zM73-22a6 6 0 1 1-.1 0zM2-10a6 6 0 1 1-.1 0zM98-10a6 6 0 1 1-.1 0z', 'M24 46H76V56H24z', 'M37 60H63C61 76 65 84 72 92C78 98 84 103 88 109H12C16 103 22 98 28 92C35 84 39 76 37 60z', STRAZHA_FOOT],
+    k: ['M44-27H56V-18H66V-7H56V6H44V-7H34V-18H44z', 'M22 42C0 30 2 4 26 4C38 4 46 10 50 18C54 10 62 4 74 4C98 4 100 30 78 42z', 'M20 46H80V57H20z', 'M24 61H76C88 72 93 90 94 109H6C7 90 12 72 24 61z', STRAZHA_FOOT],
   };
   const STRAZHA_MARK = {
-    p: '<path d="M27 48L46 53V61H36zM73 48L54 53V61H64z" stroke="none"/><path d="M50 26V40" class="ln" stroke-width="5"/><path d="M22 88H78" class="ln" stroke-width="5"/>',
-    r: '<path d="M20 34H80" class="ln" stroke-width="5"/><path d="M32 106V74Q32 56 50 56Q68 56 68 74V106z" stroke="none"/><path d="M44 58V106M56 58V106M32 74H68M32 90H68" class="own" stroke-width="4.5" stroke-linecap="butt"/>',
-    n: '<path d="M26 24L46 18L42 30L32 30z" stroke="none"/><path d="M12 40L30 54M52 10C46 30 48 44 56 58" class="ln" stroke-width="5"/><path d="M70 12L78 24M78 32L84 46M80 56L82 70" class="ln" stroke-width="6"/>',
-    b: '<path d="M50 4C74 20 78 50 50 74C22 50 26 20 50 4z" class="ln" stroke-width="5"/><path d="M36 34L47 40V47H39zM64 34L53 40V47H61z" stroke="none"/><path d="M50 82V102M42 90H58" class="ln" stroke-width="5"/>',
-    q: '<path d="M28 36H72" class="ln" stroke-width="5"/><path d="M36 53q5-5 9 0M55 53q4-5 9 0" class="ln" stroke-width="4.5"/><path d="M42 68q8-5 16 0q-8 7-16 0z" stroke="none"/><path d="M34 100Q50 108 66 100" class="ln" stroke-width="5"/>',
-    k: '<path d="M17 36H83" class="ln" stroke-width="5"/><path d="M26 46L44 52V57H30zM74 46L56 52V57H70z" stroke="none"/><path d="M50 66C42 58 24 58 14 76C26 82 44 82 50 73C56 82 74 82 86 76C76 58 58 58 50 66z" stroke="none"/><path d="M42 90L46 100M58 90L54 100" class="ln" stroke-width="5"/>',
+    p: '<path d="M31 59L46 62V69H37zM69 59L54 62V69H63z" stroke="none"/><path d="M24 98H40M60 98H76" class="ln" stroke-width="5"/>',
+    r: '<path d="M34 109V80Q34 62 50 62Q66 62 66 80V109z" stroke="none"/><path d="M50 62V109M34 88H66" class="own" stroke-width="5" stroke-linecap="butt"/><path d="M24 46H76" class="ln" stroke-width="5"/>',
+    n: '<path d="M27 24L46 17L42 29L33 30z" stroke="none"/><path d="M14 43L33 57M56 8C49 28 50 42 58 56" class="ln" stroke-width="5"/><path d="M68 20C76 44 76 66 70 86" class="ln" stroke-width="5"/>',
+    b: '<path d="M50-4V32M38 10H62" class="ln" stroke-width="7"/><path d="M50 72V100" class="ln" stroke-width="5"/>',
+    q: '<path d="M50 70L56 82L50 96L44 82z" stroke="none"/>',
+    k: '<path d="M33 68H67V84Q67 99 50 107Q33 99 33 84z" stroke="none"/><path d="M50 68V107M33 82H67" class="own" stroke-width="5" stroke-linecap="butt"/><path d="M50 18V38M28 16Q24 24 32 33M72 16Q76 24 68 33" class="ln" stroke-width="5"/>',
   };
   // Готика, контуры на поле «Силуэта»: стрельчатые арки, шпили, ступенчатое основание
   const GOTIKA_FOOT = 'M0 136V112L8 90L16 108H84L92 90L100 112V136H63V133Q63 124 50 116Q37 124 37 133V136H0z';
