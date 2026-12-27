@@ -1,10 +1,10 @@
 <p align="center">
 <img src="screenshots/flag-ru.png" height="18" alt=""> <b>Русский</b> &nbsp;·&nbsp; <img src="screenshots/flag-us.png" height="18" alt=""> <a href="README.en.md">English</a><br>
-<sub>Offline chess for Android, in English and Russian</sub>
+<sub>Chess for Android, in English and Russian</sub>
 </p>
 
 <p align="center">
-<img src="screenshots/cover.webp" width="100%" alt="Шахматы для Android. Играйте без сети и рекламы">
+<img src="screenshots/cover.webp" width="100%" alt="Шахматы для Android. Играть можно и без интернета">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 <img src="screenshots/itog.webp" width="375" alt="Сценка в конце партии: победа, ничья, поражение">
 <img src="screenshots/figury.webp" width="375" alt="Наборы фигур: «Силуэт», «Самурай», «Стража», «Готика»">
 <img src="screenshots/temy.webp" width="375" alt="Темы: «Уголь», «Палисандр», «Полночь», «Небо», «Песок», «Сад»">
-<img src="screenshots/internet.webp" width="375" alt="Игра работает без сети. Интернет нужен только для проверки обновлений">
+<img src="screenshots/internet.webp" width="375" alt="Играть можно и без интернета. Он нужен только для проверки обновлений">
 </p>
 
 ## Интернет

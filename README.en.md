@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<img src="screenshots/en/cover.webp" width="100%" alt="Chess for Android. Play offline, no ads">
+<img src="screenshots/en/cover.webp" width="100%" alt="Chess for Android. No internet needed to play">
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ No ads, no sign-up.
 <img src="screenshots/en/itog.webp" width="375" alt="A scene at the end: win, draw, loss">
 <img src="screenshots/en/figury.webp" width="375" alt="Piece sets: Silhouette, Samurai, Guard, Gothic">
 <img src="screenshots/en/temy.webp" width="375" alt="Themes: Charcoal, Rosewood, Midnight, Sky, Sand, Garden">
-<img src="screenshots/en/internet.webp" width="375" alt="The game works offline. Internet is only for checking for updates">
+<img src="screenshots/en/internet.webp" width="375" alt="No internet needed to play. It is only used to check for updates">
 </p>
 
 ## Internet
