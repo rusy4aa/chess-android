@@ -1,7 +1,7 @@
 // Буквы, цифры, точки ходов и подсветка видны в живой партии (Playwright): все темы и наборы, до касания, при выборе, после снятия выбора, после оценок своего хода и хода соперника
 // Смотрит не на разметку, а на экран: снимок доски со слоем .hl и без него должен отличаться там, где стоит каждый знак
 async page => {
-  const bad = [], errors = [], SETS = [0, 1, 2, 3];
+  const bad = [], errors = [], SETS = [0, 1, 2, 3, 4];
   const ctx = await page.context().browser().newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), p = await ctx.newPage(), lab = await ctx.newPage();
   p.on('pageerror', e => errors.push(e.message));
   await p.addInitScript(() => { const k = 'chess.v1'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ set: { lang: 'ru', look: 3, bot: 'timur', coords: true, hints: true, last: true, faces: 4 } })); });

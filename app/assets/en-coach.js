@@ -6,7 +6,7 @@
   'Соперник жертвует материал, и жертва верна.': 'Your opponent sacrifices material, and the sacrifice is sound.',
   'Сильный ход: остальные продолжения заметно слабее.': 'A great move: everything else is clearly weaker.',
   'Лучший ход в позиции.': 'The best move in the position.',
-  'Хороший ход.': 'A good move.',
+  'Хороший ход.': 'A good move.', 'Без значка': 'No mark', 'Спокойный ход.': 'A quiet move.',
   'Ход из дебютной теории.': 'A book move.',
   'Единственный возможный ход.': 'The only legal move.',
   'Сомнительный ход: позиция стала немного хуже.': 'A dubious move: the position got slightly worse.',

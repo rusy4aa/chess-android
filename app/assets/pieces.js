@@ -59,6 +59,25 @@ const Pieces = (() => {
     q: '<path d="M28 52H72" class="ln" stroke-width="7"/>',
     k: '<path d="M27 54H73" class="ln" stroke-width="7"/>',
   };
+  // Голем, контуры на поле «Классики»: каменные воины. Пешка со щитом, конь с трещиной, маг с посохом, живая башня, королева, король на троне.
+  // Правая сторона в тени; глаза (eye) красит style.css, под капюшоном мага они свои
+  const GOLEM_FOOT = ['M14 108H86L90 118H10z', 'M4 121H97L100 127V136H0V125z'], GOLEM_SHADE = '<path d="M22 121L27 128L24 135" class="ln" stroke-width="3.5"/><path d="M66 121H97L100 127V136H62z" stroke="none" opacity="0.22"/><path d="M66 108H86L90 118H64z" stroke="none" opacity="0.22"/>';
+  const GOLEM = {
+    p: ['M50 6L62 10L70 22L71 46L62 54L38 54L29 46L30 22L38 10z', 'M50 58L64 58L80 64L86 76L80 88L76 106L24 106L20 88L14 76L20 64L36 58z', ...GOLEM_FOOT],
+    r: ['M12-16H31V-4H41V-16H59V-4H69V-16H88V16L80 28H20L12 16z', 'M22 32H78V42H93L99 50V84L88 92L83 87V105H17V87L12 92L1 84V50L7 42H22z', ...GOLEM_FOOT],
+    n: ['M40 -26L52 -9L62 -17L65 -5L77 -4L78 11L88 14L88 31L97 35L95 53L89 56L92 74L86 77L88 105L16 105L19 90L35 75L47 59L44 54L33 60L24 73L10 69L1 56L6 43L18 29L26 9L35 0z', ...GOLEM_FOOT],
+    b: ['M50 -27L60 -11L73 8L79 30L74 48L26 48L21 30L27 8L40 -11z', 'M50 52L70 52L82 64L82 84L88 105L12 105L18 84L18 64L30 52z', 'M95-24L105-9L99 3V105H91V3L85-9z', ...GOLEM_FOOT],
+    q: ['M24 17L9 -15L30 -1L34 -22L45 -4L50 -27L55 -4L66 -22L70 -1L91 -15L76 17z', 'M31 21H69V38L59 50H41L31 38z', 'M42 54H58L78 38L88 52L69 70L62 78L75 90L88 105H12L25 90L38 78L31 70L12 52L22 38z', ...GOLEM_FOOT],
+    k: ['M45-27H55V-21H62V-12H55V-5H45V-12H38V-21H45z', 'M29 18L24 -6L39 5L50 -3L61 5L76 -6L71 18z', 'M4 105V14L13-4L22 14V22H78V14L87-4L96 14V105z', ...GOLEM_FOOT],
+  };
+  const GOLEM_MARK = {
+    p: '<path d="M54 7L62 10L70 22L71 46L62 54L56 54L58 30z" stroke="none" opacity="0.2"/><path d="M62 58L80 64L86 76L80 88L76 106L62 106L68 80z" stroke="none" opacity="0.2"/><path d="M36 30H64M50 30V44" class="ln" stroke-width="6"/><path d="M36 70H64V83Q63 95 50 102Q37 95 36 83zM50 72V98" class="ln" stroke-width="5"/>' + GOLEM_SHADE,
+    r: '<path d="M69-16H88V16L80 28H64L70 12z" stroke="none" opacity="0.2"/><path d="M78 42H93L99 50V84L88 92L83 87V105H66L72 70z" stroke="none" opacity="0.2"/><path d="M27 2L45 9V17H34L27 12zM73 2L55 9V17H66L73 12z" class="eye" stroke="none"/><path d="M20 54V84M80 54V84" class="ln" stroke-width="5"/><path d="M34 48H66M50 48V60M34 62H66" class="ln" stroke-width="4"/><path d="M38 105V88Q38 76 50 72Q62 76 62 88V105z" stroke="none"/>' + GOLEM_SHADE,
+    n: '<path d="M62 -17L65 -5L77 -4L78 11L88 14L88 31L97 35L95 53L89 56L92 74L86 77L88 105L66 105L74 70L68 30L58 4z" stroke="none" opacity="0.2"/><path d="M27 23L44 16L42 28L31 30z" class="eye" stroke="none"/><path d="M9 45L30 58M42-2L22 34" class="ln" stroke-width="5"/><path d="M62 34L55 48L64 58L56 72L62 86" class="ln" stroke-width="4.5"/>' + GOLEM_SHADE,
+    b: '<path d="M50 -27L60 -11L73 8L79 30L74 48L62 48L66 26z" stroke="none" opacity="0.2"/><path d="M70 52L82 64L82 84L88 105L66 105L70 74z" stroke="none" opacity="0.2"/><path d="M50 0L64 18L65 34L56 44L44 44L35 34L36 18z" fill="#17130f" stroke="none"/><path d="M38 21L47 25V30L39 28zM62 21L53 25V30L61 28z" fill="#eab65a" stroke="none"/><path d="M32 62L50 78L68 62M50 78V104" class="ln" stroke-width="5"/>' + GOLEM_SHADE,
+    q: '<path d="M50 -27L55 -4L66 -22L70 -1L91 -15L76 17L60 17z" stroke="none" opacity="0.2"/><path d="M62 78L75 90L88 105L62 105L56 80z" stroke="none" opacity="0.2"/><path d="M78 38L88 52L69 70L62 78L58 66z" stroke="none" opacity="0.2"/><path d="M36 28L46 31V36L38 34zM64 28L54 31V36L62 34z" class="eye" stroke="none"/><path d="M50 60L57 69L50 78L43 69z" stroke="none"/><path d="M50 86V104M34 92L28 104M66 92L72 104" class="ln" stroke-width="4"/>' + GOLEM_SHADE,
+    k: '<path d="M4 105V14L13-4L22 14V105zM78 105V14L87-4L96 14V105z" stroke="none" opacity="0.3"/><path d="M22 26V104M78 26V104" class="ln" stroke-width="4"/><path d="M33 28L46 32V38H37zM67 28L54 32V38H63z" class="eye" stroke="none"/><path d="M33 46L43 43L50 47L57 43L67 46L61 64L50 76L39 64z" stroke="none" opacity="0.34"/><path d="M33 46L43 43L50 47L57 43L67 46L61 64L50 76L39 64z" class="ln" stroke-width="4"/><path d="M24 66L37 60M76 66L63 60" class="ln" stroke-width="5"/><path d="M50 84V104" class="ln" stroke-width="6"/>' + GOLEM_SHADE,
+  };
   const draw = body => Object.fromEntries(Object.entries(body).map(([k, a]) => [k, a.map(d => `<path d="${d}"/>`).join('')]));
   // Название, поле рисунка (чем оно больше, тем мельче фигура в клетке), контуры, линии поверх.
   // Номер набора хранится у игрока, поэтому порядок не менять, новые только в конец
@@ -67,6 +86,7 @@ const Pieces = (() => {
     ['Сёгун', '-6 -9 112 112', draw(SAMURAI), SAMURAI_MARK],
     ['Гвардия', '-43 -35 186 186', draw(STRAZHA), STRAZHA_MARK],
     ['Цитадель', '-43 -35 186 186', draw(GOTIKA), GOTIKA_MARK],
+    ['Голем', '-37 -31 174 174', draw(GOLEM), GOLEM_MARK],
   ];
   let set = 0;
   const svg = (x, k = set) => {

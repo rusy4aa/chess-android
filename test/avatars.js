@@ -21,7 +21,7 @@ async page => {
     host.remove();
     return out;
   });
-  is('сорок рисунков', all.length === 40 && new Set(all.map(a => a.svg)).size === 40);
+  is('пятьдесят рисунков', all.length === 50 && new Set(all.map(a => a.svg)).size === 50);
   for (const a of all) {
     is(`${a.id}: в рисунке нет пустых чисел`, !/NaN|undefined/.test(a.svg));
     is(`${a.id}: посередине (${a.dx.toFixed(1)}, ${a.dy.toFixed(1)})`, Math.abs(a.dx) < (/vera|orlan/.test(a.id) ? 18 : 9) && Math.abs(a.dy) < 7);

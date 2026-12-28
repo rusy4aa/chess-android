@@ -74,6 +74,7 @@ class Board {
 
   // Метка в углу клетки, куда пришла фигура: соседние клетки она не задевает
   badge({ sq, cls, ply = '' }) {
+    if (cls === 'plain') return '';
     return `<span class="spot" style="${this.place(sq)}"><span class="badge k-${cls}" data-ply="${ply}" data-sq="${sq}" style="--c:${Coach.CLASSES[cls].color}">${markOf(cls)}</span></span>`;
   }
 

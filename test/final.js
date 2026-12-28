@@ -45,7 +45,7 @@ async page => {
       S.set.anim = true; applySettings(); return bad;
     });
     if (shot) for (const [win, n] of [['w', 'w'], ['b', 'l'], [null, 'd']]) for (let i = 0; i < 9; i++) {
-      await p.evaluate(async ([win, i]) => { S.set.theme = [1, 11, 16, 17, 18, 19, 20, 21, 22][i]; S.set.pieces = i % 4; applySettings(); await end({ side: i % 2 ? 'b' : 'w' }, win && (i % 2 ? C.other(win) : win), win ? 'мат' : 'пат'); await rest(); }, [win, i]);
+      await p.evaluate(async ([win, i]) => { S.set.theme = [1, 11, 16, 17, 18, 19, 20, 21, 22][i]; S.set.pieces = i % 5; applySettings(); await end({ side: i % 2 ? 'b' : 'w' }, win && (i % 2 ? C.other(win) : win), win ? 'мат' : 'пат'); await rest(); }, [win, i]);
       await (await p.$('.panel')).screenshot({ path: `${shot}-mix-${n}${i}.png` });
     }
   };

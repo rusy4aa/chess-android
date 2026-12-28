@@ -12,15 +12,16 @@ const Intro = (() => {
   const cache = {};
   const shape = (set, p) => (cache[set + p] ||= {
     body: [...Pieces.SETS[set][2][p].matchAll(/ d="([^"]+)"/g)].map(m => new Path2D(m[1])),
-    mark: [...(Pieces.SETS[set][3][p] || '').matchAll(/<path[^>]+>/g)].map(([s]) => ({ d: new Path2D(/ d="([^"]+)"/.exec(s)[1]), ln: /class="(ln|own)"/.exec(s)?.[1], w: +(/stroke-width="([\d.]+)"/.exec(s)?.[1] || 0) })),
+    mark: [...(Pieces.SETS[set][3][p] || '').matchAll(/<path[^>]+>/g)].map(([s]) => ({ d: new Path2D(/ d="([^"]+)"/.exec(s)[1]), ln: /class="(ln|own)"/.exec(s)?.[1], w: +(/stroke-width="([\d.]+)"/.exec(s)?.[1] || 0), own: / fill="(#\w+)"/.exec(s)?.[1], a: +(/ opacity="([\d.]+)"/.exec(s)?.[1] || 1) })),
   });
-  const foot = set => (set === 1 ? 96 : 136), unit = set => (set === 1 ? 112 : set ? 186 : 164);
+  const foot = set => (set === 1 ? 96 : 136), unit = set => [164, 112, 186, 186, 174][set];
   // size — сторона клетки, (x, y) — середина основания
   function piece(c, set, p, x, y, size, fill, line) {
     const k = size / unit(set), s = shape(set, p);
     c.save(); c.translate(x, y); c.scale(k, k); c.translate(-50, -foot(set)); c.lineCap = c.lineJoin = 'round';
     c.fillStyle = fill; s.body.forEach(d => c.fill(d));
-    s.mark.forEach(m => { c.fillStyle = line; c.strokeStyle = m.ln === 'own' ? fill : line; c.lineWidth = m.w; if (m.ln) c.stroke(m.d); else c.fill(m.d); });
+    const seen = c.globalAlpha;
+    s.mark.forEach(m => { c.globalAlpha = seen * m.a; c.fillStyle = m.own || line; c.strokeStyle = m.ln === 'own' ? fill : line; c.lineWidth = m.w; if (m.ln) c.stroke(m.d); else c.fill(m.d); });
     c.restore();
   }
   function star(c, x, y, r, a, col) {

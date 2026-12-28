@@ -358,7 +358,7 @@ function glowing(board){
   fromCell(c,z.S,x,y,ply.cls,1e5,'#000000',0);lit(c,o,ply.cls,1e5);settle(n,z);runs.set(board,n)}
 function play(board,m,cls,{stay=false,delay=0,speed=1}={}){
   stop(board);
-  if(!m||!cls)return;
+  if(!m||!cls||cls==='plain')return;
   const pos=board.s.pos,side=Chess.color(pos.b[m.to]),z=stage(board),{W,S,g,up,w,h,dpr}=z;
   if(!W)return;
   // Плашка помещается в поле над доской. Если поля нет, встаёт поверх строки соперника, а та на это время бледнеет

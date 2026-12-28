@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-<a href="#установка">Как установить</a> · <a href="CHANGELOG.md">Что нового в 1.3</a><br>
+<a href="#установка">Как установить</a> · <a href="CHANGELOG.md">Что нового в 1.3.1</a><br>
 <a href="https://github.com/rusy4aa/chess-android/issues">Сообщить об ошибке</a> · <a href="ARCHITECTURE.md">Как устроена игра</a> · <a href="THIRD_PARTY.md">Лицензии</a>
 </p>
 

@@ -15,13 +15,13 @@ async page => {
     await p.waitForTimeout(700); await shot('game');
     const out = await p.evaluate(() => {
       const cls = R.rep.plies.map(x => x.cls), rgb = c => { const e = document.createElement('i'); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; };
-      const cells = [...document.querySelectorAll('.moves button')], dots = [...document.querySelectorAll('.graph i')], box = document.querySelector('.moves');
+      const cells = [...document.querySelectorAll('.moves button')], dots = [...document.querySelectorAll('.graph i')], box = document.querySelector('.moves').getBoundingClientRect();
       const marked = cls.filter(c => !plainMove(c));
       return {
         cls: cls.join(' '),
-        list: cells.length === cls.length && cells.every((b, i) => b.querySelector('b').innerHTML.trim() && b.querySelector('b').classList.contains('plain') === plainMove(cls[i])),
+        list: cells.length === cls.length && cells.every((b, i) => !b.querySelector('b').innerHTML.trim() === (cls[i] === 'plain') && b.querySelector('b').classList.contains('plain') === plainMove(cls[i])),
         graph: dots.length === marked.length && dots.every(d => getComputedStyle(d).backgroundColor === rgb(Coach.CLASSES[d.className.slice(2)].color)),
-        over: box.scrollWidth > box.clientWidth || cells.some(b => b.scrollWidth > b.clientWidth),
+        over: box.right > innerWidth + 1 || document.documentElement.scrollWidth > innerWidth || cells.some(b => b.scrollWidth > b.clientWidth),
       };
     });
     // Длинная партия с кучей ошибок не должна вытеснить бриллиант

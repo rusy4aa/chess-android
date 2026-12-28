@@ -20,7 +20,7 @@ test('PGN: заголовки, комментарии, варианты, рез�
 });
 
 // Партия, где белые зевают мат, а чёрные сначала упускают ладью
-const rep = (moves, vs, bests, base = C.START) => T.review(C.parse(base), moves, vs.map((v, i) => ({ v, best: bests[i] })), () => false);
+const rep = (moves, vs, bests, base = C.START) => T.review(C.parse(base), moves, vs.map((v, i) => ({ v, best: bests[i] })), () => null);
 test('ошибки, слабые места, задачи из партии', () => {
   const r = rep(['f2f3', 'e7e5', 'g2g4', 'd8h4'], [30, -40, -60, -29999, -30000], ['e2e4', 'e7e5', 'e2e4', 'd8h4', null]);
   const d = L.digest(r, 'w');

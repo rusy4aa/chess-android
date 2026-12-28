@@ -37,7 +37,7 @@ async page => {
     out.sets = await p.evaluate(async () => {
       let bad = 0; const box = document.createElement('div'); box.className = 'board'; box.style.width = '360px'; document.querySelector('.view').append(box);
       const b = new Board(box, () => {});
-      for (const cls of ['mistake', 'blunder']) for (let k = 0; k < 4; k++) for (const x of 'pnbrqkPNBRQK') {
+      for (const cls of ['mistake', 'blunder']) for (let k = 0; k < Pieces.SETS.length; k++) for (const x of 'pnbrqkPNBRQK') {
         Pieces.use(k); const pos = C.parse('8/8/8/8/8/8/8/8 w - - 0 1'); pos.b[35] = x; const m = { from: 43, to: 35, piece: x }; b.set({ pos, last: m, badges: [] });
         const svg = b.piece(35).firstElementChild, was = svg.outerHTML; Marks.play(b, m, cls, { stay: true }); if (!svg.classList.contains('crk')) bad++;
         const nxt = C.parse('8/8/8/8/8/8/8/8 w - - 0 1'); nxt.b[35] = x; nxt.b[0] = 'k'; b.set({ pos: nxt, last: { from: 1, to: 0 }, badges: [] }); await wait(5);

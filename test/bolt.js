@@ -59,11 +59,11 @@ async page => {
   const grid = async (p, out, shot) => {
     out.empty = await p.evaluate(async () => {
       const bad = []; S.set.anim = true; begin({ bot: 'lada', side: 'w', base: C.START }); Marks.stop(G.board); const b = G.board, e = C.parse('8/8/8/8/8/8/8/8 w - - 0 1'); let n = 0;
-      for (const cls of ['great', 'forced', 'brilliant']) for (let to = 0; to < 64; to++) { if (to % 9 && to % 7 && to > 7 && to < 56) continue; Pieces.use(n % 4); Themes.apply([1, 11, 16, 17, 18, 19, 20, 21, 22][n++ % 9]); const q = { ...e, b: e.b.slice() }; q.b[to] = 'N'; const m = { from: (to + 27) % 64, to, piece: 'N' }; b.set({ pos: q, last: m, badges: [], flip: n % 2 }); Marks.play(b, m, cls, { speed: 8 }); while (Marks.left(b) > 0 && !(over()[1] >= 200)) await wait(5); if (over().some(x => x < 200)) bad.push([cls, to, over()]); }
+      for (const cls of ['great', 'forced', 'brilliant']) for (let to = 0; to < 64; to++) { if (to % 9 && to % 7 && to > 7 && to < 56) continue; Pieces.use(n % 5); Themes.apply([1, 11, 16, 17, 18, 19, 20, 21, 22][n++ % 9]); const q = { ...e, b: e.b.slice() }; q.b[to] = 'N'; const m = { from: (to + 27) % 64, to, piece: 'N' }; b.set({ pos: q, last: m, badges: [], flip: n % 2 }); Marks.play(b, m, cls, { speed: 8 }); while (Marks.left(b) > 0 && !(over()[1] >= 200)) await wait(5); if (over().some(x => x < 200)) bad.push([cls, to, over()]); }
       Marks.stop(b); return [n, bad];
     });
     if (shot) for (let i = 0; i < 9; i++) for (const k of ['great', 'forced']) {
-      await p.evaluate(async ([c, k, i]) => { S.set.theme = [1, 11, 16, 17, 18, 19, 20, 21, 22][i]; S.set.pieces = i % 4; applySettings(); await game(c, k); await wait(k === 'great' ? 240 : 380); }, [CASES[k], k, i]);
+      await p.evaluate(async ([c, k, i]) => { S.set.theme = [1, 11, 16, 17, 18, 19, 20, 21, 22][i]; S.set.pieces = i % 5; applySettings(); await game(c, k); await wait(k === 'great' ? 240 : 380); }, [CASES[k], k, i]);
       await p.screenshot({ path: `${shot}-тема${i}-${k}.png`, clip: { x: 0, y: 60, width: 390, height: 420 } });
     }
   };

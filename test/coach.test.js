@@ -8,8 +8,8 @@ const cls = (fen, u, a, b, extra) => { const pos = C.parse(fen); return T.classi
 test('классы ходов', () => {
   const s = C.START;
   eq(cls(s, 'e2e4', { v: 30, best: 'e2e4', second: 25 }, { v: 30 }), 'best');
-  eq(cls(s, 'e2e4', { v: 30, best: 'd2d4' }, { v: 25 }, { book: true }), 'book');
-  eq(cls(s, 'a2a3', { v: 30, best: 'e2e4' }, { v: 10 }), 'good');
+  eq(cls(s, 'e2e4', { v: 30, best: 'd2d4' }, { v: 25 }, { book: true, fresh: true }), 'book');
+  eq(cls(s, 'a2a3', { v: 30, best: 'e2e4' }, { v: 10 }), 'plain');
   eq(cls(s, 'f2f3', { v: 30, best: 'e2e4' }, { v: -50 }), 'dubious');
   eq(cls(s, 'f2f3', { v: 30, best: 'e2e4' }, { v: -120 }), 'mistake');
   eq(cls(s, 'g2g4', { v: 30, best: 'e2e4' }, { v: -400 }), 'blunder');
@@ -62,11 +62,11 @@ test('ошибка в дебюте не прячется за теорией', (
   const s = C.START, a = { v: 30, best: 'e2e4', second: 25 };
   eq(cls(s, 'g2g4', a, { v: -400 }, { book: true }), 'blunder');
   eq(cls(s, 'g2g4', a, { v: -120 }, { book: true }), 'mistake');
-  eq(cls(s, 'g2g4', a, { v: -50 }, { book: true }), 'book');
-  eq(cls(s, 'e2e4', a, { v: 30 }, { book: true }), 'book');
+  eq(cls(s, 'g2g4', a, { v: -50 }, { book: true, fresh: true }), 'plain');
+  eq(cls(s, 'e2e4', a, { v: 30 }, { book: true }), 'plain');
   // 1. f3 e5 2. g4 Фh4 мат: вся партия есть в книге, но точность уже не 100%
   const ev = [30, -40, -60, -29999, -30000].map((v, i) => ({ v, best: ['e2e4', 'e7e5', 'e2e4', 'd8h4', null][i] }));
-  const r = T.review(C.parse(s), ['f2f3', 'e7e5', 'g2g4', 'd8h4'], ev, () => true);
+  const r = T.review(C.parse(s), ['f2f3', 'e7e5', 'g2g4', 'd8h4'], ev, () => '');
   eq(r.plies[2].cls, 'blunder'); ok(r.w.acc < 40, r.w.acc); eq(r.b.acc, 100);
 });
 
@@ -83,7 +83,7 @@ test('точность: зевки заметны, чистая игра не с
     const cp = w => Math.log(w / (100 - w)) / 0.00368208, evals = [], moves = [];
     losses.forEach((l, i) => { moves.push(['g1f3', 'g8f6', 'f3g1', 'f6g8'][i * 2 % 4], ['g1f3', 'g8f6', 'f3g1', 'f6g8'][(i * 2 + 1) % 4]); evals.push({ v: cp(60), best: 'a2a3' }, { v: cp(60 - l), best: 'a7a6' }); });
     evals.push({ v: cp(60), best: 'a2a3' });
-    return T.review(C.parse(C.START), moves, evals, () => false).w;
+    return T.review(C.parse(C.START), moves, evals, () => null).w;
   };
   const clean = acc(Array(30).fill(2)), one = acc([...Array(29).fill(2), 45]), two = acc([...Array(28).fill(2), 45, 45]);
   ok(clean.acc >= 90, clean.acc); ok(one.acc < 80, one.acc); ok(two.acc < 70, two.acc); eq(two.count.blunder, 2);
@@ -93,10 +93,27 @@ test('точность: зевки заметны, чистая игра не с
 
 test('отчёт по партии', () => {
   const ev = [30, 30, 20, -100, 29999 * -1, -30000].map(v => ({ v, best: 'e2e4' }));
-  const r = T.review(C.parse(C.START), ['f2f3', 'e7e5', 'g2g4', 'd8h4'], ev.slice(0, 5), () => false);
+  const r = T.review(C.parse(C.START), ['f2f3', 'e7e5', 'g2g4', 'd8h4'], ev.slice(0, 5), () => null);
   eq(r.plies.length, 4);
   ok(r.w.acc < r.b.acc + 100 && r.w.acc >= 0);
   eq(T.showScore(-29998), '-М2');
   eq(T.showScore(135), '+1,4');
   ok(T.summary(r, 'w').length > 10);
+});
+
+test('«Хороший» только за дело: близко к лучшему, исход не решён, ход полезен', () => {
+  // Белые выводят слона из-под удара пешки, лучше было немного иначе
+  const f = 'rnbqkbnr/2pppppp/p7/1p6/B3P3/8/PPPP1PPP/RNBQK1NR w KQkq - 0 4', a = v => ({ v, best: 'a4b5', second: v });
+  eq(cls(f, 'a4b3', a(40), { v: 30 }), 'good');
+  eq(cls(f, 'a4b3', a(40), { v: 0 }), 'plain');
+  eq(cls(f, 'a4b3', a(900), { v: 890 }), 'plain');
+  eq(cls(f, 'a4b3', a(-900), { v: -905 }), 'plain');
+  eq(cls(f, 'h2h3', a(40), { v: 35 }), 'plain');
+});
+
+test('«По теории» один раз, когда дебют получил имя', () => {
+  const n = ['Дебют королевской пешки', 'Дебют королевской пешки', '', 'Итальянская партия', 'Итальянская партия: два коня', null];
+  eq(n.map((_, i) => +T.opening(n.slice(0, i + 1)).fresh).join(), '0,0,0,1,0,0');
+  eq(T.opening(n.slice(0, 3)).name, 'Дебют королевской пешки');
+  eq(T.opening(n).book, false);
 });

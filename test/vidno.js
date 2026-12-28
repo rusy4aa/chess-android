@@ -44,7 +44,7 @@ async page => {
     }
     await ctx.close();
   };
-  const themes = await (async () => { await page.goto('http://localhost:8321/app/assets/index.html'); return page.evaluate(() => Object.keys(Themes.LIST).filter(i => Themes.LIST[i]).map(Number)); })(), all = themes.flatMap(t => [0, 1, 2, 3].map(n => [t, n]));
+  const themes = await (async () => { await page.goto('http://localhost:8321/app/assets/index.html'); return page.evaluate(() => Object.keys(Themes.LIST).filter(i => Themes.LIST[i]).map(Number)); })(), all = themes.flatMap(t => [0, 1, 2, 3, 4].map(n => [t, n]));
   const third = Math.ceil(all.length / 3);
   await Promise.all([run({ width: 412, height: 915 }, all.slice(0, third)), run({ width: 360, height: 640 }, all.slice(third, 2 * third)), run({ width: 320, height: 480 }, all.slice(2 * third))]);
   return { errors, themes, looks: all.length, shots: seen.shots, ok: !errors.length && !bad.length, bad };

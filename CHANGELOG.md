@@ -1,5 +1,29 @@
 # История версий / Changelog
 
+## 1.3.1 · 28.12.2026
+
+[Код](https://github.com/rusy4aa/chess-android/tree/v1.3.1) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.3.1) · [Сравнить с 1.3](https://github.com/rusy4aa/chess-android/compare/v1.3...v1.3.1)
+
+- Новый набор фигур «Голем»: каменные воины старого замка, портреты всех соперников.
+- После победы сам выбирается следующий по силе соперник.
+- «Хороший» и «По теории» отмечают только ходы, которые это заслужили.
+- Ходы партии в отчёте видны сразу, строкой под доской.
+- На светлых темах белые фигуры рядом с доской стали белыми.
+
+![Оценки ходов одной партии в версиях 1.3 и 1.3.1](screenshots/1.3.1/ocenki-ru.png)
+
+---
+
+[Code](https://github.com/rusy4aa/chess-android/tree/v1.3.1) · [Files](https://github.com/rusy4aa/chess-android/releases/tag/v1.3.1) · [Compare with 1.3](https://github.com/rusy4aa/chess-android/compare/v1.3...v1.3.1)
+
+- New Golem piece set: stone warriors of an old castle, with portraits of every opponent.
+- After a win, the next stronger opponent is chosen for you.
+- Good and Book now mark only the moves that deserve it.
+- The game report shows the moves right away, in a row under the board.
+- In light themes, White's pieces beside the board are now white.
+
+![Move badges of the same game in 1.3 and 1.3.1](screenshots/1.3.1/ocenki-en.png)
+
 ## 1.3 · 28.12.2026
 
 [Код](https://github.com/rusy4aa/chess-android/tree/v1.3) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.3)

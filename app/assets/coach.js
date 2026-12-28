@@ -15,6 +15,8 @@
     dubious: { mark: '?!', name: T('Сомнительный'), color: '#E3BC3F' },
     mistake: { mark: '?', name: T('Ошибка'), color: '#E8893A' },
     blunder: { mark: '??', name: T('Зевок'), color: '#E5645C' },
+    // Ход, о котором нечего сказать: без значка, анимации и звука
+    plain: { mark: '', name: T('Без значка'), color: '#8F999D' },
   };
   const BAD = ['dubious', 'mistake', 'blunder'];
 
@@ -41,10 +43,21 @@
   }
 
   // a — оценка до хода {v, best, second}, b — после хода {v, best}
-  // Ход из книги дебютов остаётся теорией, пока это не ошибка и не зевок: в книге есть и проигрышные линии
+  // book — партия ещё в книге дебютов, fresh — этим ходом дебют получил своё имя
+  // В книге значок стоит один раз, на верном ходе, с которого начался дебют. Там же видны ошибки и зевки: в книге есть и проигрышные линии
   function classify(x) {
-    const cls = judge(x);
-    return x.book && cls !== 'mistake' && cls !== 'blunder' ? 'book' : cls;
+    const cls = judge(x), exact = C.uci(x.move) === x.a.best || loss(x.a, x.b, x.pos.t) < CLOSE;
+    if (x.book && cls !== 'mistake' && cls !== 'blunder') return x.fresh && exact ? 'book' : 'plain';
+    return cls === 'good' && !(exact && useful(x)) ? 'plain' : cls;
+  }
+  // «Хороший» нужно заслужить: почти не хуже лучшего, исход ещё не решён, и ход делает что-то полезное
+  const CLOSE = 2, USEFUL = ['take', 'fork', 'castle', 'flee', 'guard', 'attack', 'passed', 'file'];
+  const useful = ({ pos, move, a }) => { const now = win(a.v, pos.t); return now > 15 && now < 85 && USEFUL.includes(aim(pos, move)[0]); };
+  // Имена позиций книги после каждого хода с начала партии, null — позиции в книге нет
+  function opening(names) {
+    if (names.includes(null)) return { book: false, fresh: false, name: '' };
+    const family = n => n.split(':')[0], last = names[names.length - 1], before = names.slice(0, -1).filter(Boolean).pop();
+    return { book: true, name: last || before || '', fresh: names.length > 1 && !!last && (!before || family(before) !== family(last)) };
   }
   function judge({ pos, move, prev, a, b }) {
     const side = pos.t, legal = C.moves(pos).length;
@@ -129,6 +142,7 @@
     good: T('Хороший ход.'),
     book: T('Ход из дебютной теории.'),
     forced: T('Единственный возможный ход.'),
+    plain: '',
     dubious: T('Сомнительный ход: позиция стала немного хуже.'),
     mistake: T('Ошибка.'),
     blunder: T('Зевок.'),
@@ -136,14 +150,16 @@
 
   // secret — ход соперника, на который Вы ещё не ответили: оценка уже стоит рядом, а ответ не раскрываем.
   // past — соперник уже ответил, и тоже с ошибкой: его несыгранный сильный ответ больше не важен
-  function explain({ pos, move, a, b, cls, mine = true, secret = false, past = false }) {
+  function explain({ pos, move, a, b, cls, mine = true, secret = false, past = false, opening = '' }) {
+    // В книге вместо общих слов стоит название дебюта
+    if (opening && (cls === 'book' || cls === 'plain')) return opening + '.';
     let lead = LEAD[cls];
     if (!mine && cls === 'brilliant') lead = T('Соперник жертвует материал, и жертва верна.');
-    const out = [lead], side = pos.t;
+    const out = lead ? [lead] : [], side = pos.t;
     if (!BAD.includes(cls)) {
       const p = purpose(pos, move);
       if (p && cls !== 'book') out.push(T('{move} {what}.', { move: name(pos, move), what: p }));
-      return out.join(' ');
+      return out.join(' ') || T('Спокойный ход.');
     }
     if (secret) return T('Подумайте, как этим воспользоваться.');
     const next = C.play(pos, move), reply = b.best && C.find(next, b.best), best = a.best && C.find(pos, a.best);
@@ -197,17 +213,18 @@
     return out.join(' ');
   }
 
-  // start — позиция перед первым ходом, moves — ходы в UCI, evals — оценки позиций 0..n, book(key) — есть ли в теории
+  // start — позиция перед первым ходом, moves — ходы в UCI, evals — оценки позиций 0..n, book(key) — имя позиции в книге дебютов, пустое, если его нет, и null вне книги
   function review(start, moves, evals, book) {
     const plies = [];
-    let pos = start, prev = null, theory = true;
+    const names = [];
+    let pos = start, prev = null;
     moves.forEach((u, i) => {
       const move = C.find(pos, u), next = C.play(pos, move);
-      theory = theory && !!book(C.key(next));
+      if (!names.includes(null)) names.push(book(C.key(next)));
       const a = evals[i], b = evals[i + 1];
-      const cls = classify({ pos, move, prev, a, b, book: theory });
+      const line = opening(names), cls = classify({ pos, move, prev, a, b, ...line });
       const pieces = pos.b.filter(x => x && !'pPkK'.includes(x)).length;
-      plies.push({ pos, move, cls, side: pos.t, a, b, loss: cls === 'book' || C.uci(move) === a.best ? 0 : loss(a, b, pos.t), phase: pieces <= 6 ? 'end' : pos.n <= 10 ? 'open' : 'mid' });
+      plies.push({ pos, move, cls, opening: line.name, side: pos.t, a, b, loss: (line.book && cls !== 'mistake' && cls !== 'blunder') || C.uci(move) === a.best ? 0 : loss(a, b, pos.t), phase: pieces <= 6 ? 'end' : pos.n <= 10 ? 'open' : 'mid' });
       pos = next;
       prev = move;
     });
@@ -232,7 +249,7 @@
     return out.join(' ');
   }
 
-  const api = { CLASSES, BAD, NOM, win, forSide, mateIn, accuracy, weight, showScore, classify, aim, purpose, explain, hint, threat, assess, material, review, summary };
+  const api = { CLASSES, BAD, NOM, win, forSide, mateIn, accuracy, weight, showScore, classify, opening, aim, purpose, explain, hint, threat, assess, material, review, summary };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Coach = api;
 })(this);

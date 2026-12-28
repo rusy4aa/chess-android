@@ -6,7 +6,7 @@ const of = (a, b) => T('{a} из {b}', { a, b });
 const onDay = d => new Date(d).toLocaleDateString(I18N.lang, { day: 'numeric', month: 'long' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const DEV = 'rusy4aa', VERSION = '1.3';
+const DEV = 'rusy4aa', VERSION = '1.3.1';
 
 // ── Состояние ────────────────────────────────────────────
 // Партии лежат отдельно: их много, а остальное сохраняется после каждого хода
@@ -106,7 +106,8 @@ function swapAll(next) {
 const buzz = ms => { if (S.set.vibro) navigator.vibrate?.(ms); };
 
 let PUZ = { themes: [], list: [] }, BOOK = { names: [], book: {} }, LESSONS = [];
-const inBook = k => k in BOOK.book;
+// Имя позиции в книге дебютов: пустое, если она без имени, и null, если её там нет
+const inBook = k => (k in BOOK.book ? BOOK.names[BOOK.book[k]] || '' : null);
 
 // Имена можно менять, id нельзя: по ним хранятся партии
 const BOTS = [
@@ -179,7 +180,7 @@ const ICON = {
   reports: '<path class="f" d="M4 12.500h4V20H4zM10 4.500h4V20h-4zM16 9h4v11h-4z"/>', gear: '<path class="f" fill-rule="evenodd" d="M10.39 5.29L10.58 2.51L13.42 2.51L13.61 5.29L15.61 6.12L17.71 4.28L19.72 6.29L17.88 8.39L18.71 10.39L21.49 10.58L21.49 13.42L18.71 13.61L17.88 15.61L19.72 17.71L17.71 19.72L15.61 17.88L13.61 18.71L13.42 21.49L10.58 21.49L10.39 18.71L8.39 17.88L6.29 19.72L4.28 17.71L6.12 15.61L5.29 13.61L2.51 13.42L2.51 10.58L5.29 10.39L6.12 8.39L4.28 6.29L6.29 4.28L8.39 6.12zM12 8.600a3.400 3.400 0 1 0 0 6.800 3.400 3.400 0 1 0 0-6.800z"/>',
   out: '<path d="M10.500 5.500H5.500v13h13v-5M14 4.500h5.500V10M19.500 4.500l-8.500 8.500"/>', back: '<path d="M19 12H5.500M11.500 5.500 5 12l6.500 6.500"/>', prev: '<path d="M14.500 6l-6 6 6 6"/>', next: '<path d="M9.500 6l6 6-6 6"/>', bulb: '<path class="f" d="M12 2.500a7 7 0 0 0-4 12.700V17h8v-1.800a7 7 0 0 0-4-12.700zM8.500 18.500h7V20h-7zM10 21h4v1h-4z"/>',
   eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>', scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
-  rotate: '<path d="M8 4.500v15M4 15.500l4 4 4-4M16 19.500v-15M12 8.500l4-4 4 4"/>', flag: '<path d="M6 21V3.500"/><path class="f" d="M7 4l13 5-13 5z"/>', check: '<path d="M5 12.500 10 17l9-10"/>', clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.500 2M10 2.500h4"/>',
+  rotate: '<path d="M8 4.500v15M4 15.500l4 4 4-4M16 19.500v-15M12 8.500l4-4 4 4"/>', bin: '<path d="M4 7H20M9 7V4H15V7M6 7L7 20.500H17L18 7M10 11V16.500M14 11V16.500"/>', flag: '<path d="M6 21V3.500"/><path class="f" d="M7 4l13 5-13 5z"/>', check: '<path d="M5 12.500 10 17l9-10"/>', clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.500 2M10 2.500h4"/>',
   off: '<path d="M4 9.500a12 12 0 0 1 16 0M7.500 13.500a7 7 0 0 1 9 0M4.500 4l15 16"/><circle class="f" cx="12" cy="18" r="1.600"/>', close: '<path d="M7 7l10 10M17 7 7 17"/>', undo: '<path d="M8.500 4.500 4 9l4.500 4.500M4.500 9H14a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="M15.500 4.500 20 9l-4.500 4.500M19.500 9H10a5.500 5.500 0 0 0 0 11h4"/>',
   menu: '<path class="f" d="M5 6h14v2.400H5zM5 10.800h14v2.400H5zM5 15.600h14V18H5z"/>', home: '<path class="f" d="M12 4 3.500 11.500H6V20h4.500v-5h3v5H18v-8.500h2.500z"/>',
   pause: '<path class="f" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/>', one: '<circle class="f" cx="12" cy="8" r="4.200"/><path class="f" d="M3.500 20c0-4.200 4-6 8.500-6s8.500 1.800 8.500 6z"/>', duo: '<circle class="f" cx="9" cy="9.500" r="3.600"/><path class="f" d="M1.500 20c0-3.800 3.300-5.500 7.500-5.500s7.500 1.700 7.500 5.500zM13.700 6a3.600 3.600 0 1 1 1.200 6.500 5.500 5.500 0 0 0-1.200-6.500zM17.500 14.200c3 .4 5 2 5 4.800h-4.300a6.500 6.500 0 0 0-2.700-4.800z"/>',
@@ -255,7 +256,9 @@ sheet.onclick = e => {
   if (b) { const f = onSheet; closeSheet(); f(b.dataset.pick); } else if (e.target === sheet) closeSheet();
 };
 // kind — сценка из notice.js. Где можно что-то потерять, кнопка красная
-const confirmSheet = (title, text, yes, fn, kind) => ask(`${Notice.scene(kind)}<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" data-pick="">${T('Отмена')}</button><button class="btn ${Notice.bad(kind) ? 'loss' : ''}" data-pick="1">${yes}</button></div>`, v => v && fn(), 'asks');
+// Важное действие отличает значок: красных кнопок в игре нет
+const GRAVE = { resign: 'flag', wipe: 'bin' };
+const confirmSheet = (title, text, yes, fn, kind) => ask(`${Notice.scene(kind)}<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" data-pick="">${T('Отмена')}</button><button class="btn" data-pick="1">${GRAVE[kind] ? ic(GRAVE[kind]) : ''}${yes}</button></div>`, v => v && fn(), 'asks');
 
 // ── Навигация ────────────────────────────────────────────
 const TABS = { puzzles: T('Задачи'), lessons: T('Уроки'), play: T('Играть'), reports: T('Прогресс'), settings: T('Настройки') };
@@ -301,7 +304,15 @@ function go(name, arg, from, tap) {
 // Вкладки внутри экрана: плашка переезжает под открытую вкладку
 const ears = (act, now, list) => `<div class="ears" role="tablist" style="--n:${list.length};--i:${list.findIndex(([k]) => k === now)}"><i></i>${list.map(([k, t, i]) => `<button role="tab" aria-selected="${k === now}" data-do="${act}:${k}">${i ? ic(i) : ''}<span>${t}</span></button>`).join('')}</div>`;
 // 46 точек занимают значок, промежуток и поля
-const fitEars = () => { const e = view.querySelector('.ears'), v = view.querySelector('.vs:not(.duo2)'); if (e) Dock.fit(e, 46); if (v) { Dock.fit(v, 58, '.vsbtn > span'); Dock.fit(v, 30, '.man b > span', '--name'); } };
+const fitEars = () => { const e = view.querySelector('.ears'), v = view.querySelector('.vs:not(.duo2)'); if (e) Dock.fit(e, 46); if (v) { Dock.fit(v, 58, '.vsbtn > span'); Dock.fit(v, 30, '.man b > span', '--name'); level(v); } };
+// Имя соперника бывает в две строки, фраза в три, а у игрока всего по одной: место обеим половинам одинаковое, чтобы фигуры, имена и рейтинг стояли вровень
+function level(v) {
+  const rows = [['--name-h', '.man b'], ['--line-h', '.line']].map(([key, sel]) => [key, [...v.querySelectorAll(sel)]]), eye = new ResizeObserver(() => {
+    rows.forEach(([key]) => v.style.removeProperty(key));
+    rows.forEach(([key, list]) => v.style.setProperty(key, `${Math.max(...list.map(e => e.getBoundingClientRect().height))}px`));
+  });
+  [v, ...rows.flatMap(r => r[1])].forEach(e => eye.observe(e));
+}
 function swap() {
   const was = view.querySelector('.ears')?.style.getPropertyValue('--i');
   repaint();
@@ -602,7 +613,12 @@ function drawGame(g, anim) {
   // Строку игрока меняем, только когда в ней что-то новое: иначе «думает» мигало бы с начала
   for (const [id, c] of [['#seat1', C.other(low)], ['#seat2', low]]) {
     const e = $(id), html = seat(g, c);
-    if (e.now !== html) { e.innerHTML = e.now = html; fitSeat(e); }
+    if (e.now === html) continue;
+    const name = () => e.querySelector('.who div'), from = name() && getComputedStyle(name()).translate;
+    e.innerHTML = e.now = html;
+    fitSeat(e);
+    // Пока взятых фигур нет, имя стоит по середине портрета, а с первой плавно поднимается, освобождая им место
+    if (from && from !== getComputedStyle(name()).translate && !calm.matches) name().animate([{ translate: from }, {}], { duration: 260, easing: 'ease-out' });
   }
   const can = (k, on) => { const b = $(`.tools [data-do=${k}]`); if (b) b.disabled = !on; };
   can('undo', n && !g.clock && !g.over);
@@ -620,10 +636,10 @@ function drawGame(g, anim) {
 
 // Ходы, которые стоит заметить: они цветные в записи партии
 // Обычные ходы: в отчёте их знак без заливки, на графике точки нет
-const plainMove = cls => ['good', 'book', 'forced'].includes(cls);
+const plainMove = cls => ['good', 'book', 'forced', 'plain'].includes(cls);
 const notable = cls => ['brilliant', 'great', 'dubious', 'mistake', 'blunder'].includes(cls);
 // Название оценки уже стоит на метке, поэтому из текста его убираем
-const coachText = (text, cls, extra = '') => `${cls ? chip(cls) : ''}${extra}<p>${esc(cls ? [T('Ошибка.'), T('Зевок.'), T('Бриллиант!')].reduce((s, w) => (s.startsWith(w + ' ') ? s.slice(w.length + 1) : s), text) : text)}</p>`;
+const coachText = (text, cls, extra = '') => `${cls && cls !== 'plain' ? chip(cls) : ''}${extra}<p>${esc(cls ? [T('Ошибка.'), T('Зевок.'), T('Бриллиант!')].reduce((s, w) => (s.startsWith(w + ' ') ? s.slice(w.length + 1) : s), text) : text)}</p>`;
 
 // С часами анимации важных ходов вдвое быстрее, чтобы не задерживать партию
 const pace = (g, cls) => (g.clock && Marks.LOUD[cls] ? 2 : 1);
@@ -631,17 +647,15 @@ const pace = (g, cls) => (g.clock && Marks.LOUD[cls] ? 2 : 1);
 // Готова оценка позиции после хода i: ставим ходу значок и даём слово тренеру
 function judge(g, i) {
   const pos = g.pos[i], move = g.ply[i], a = g.evals[i], b = g.evals[i + 1], mine = pos.t === g.side;
-  const book = g.base === C.START && g.keys.slice(1, i + 2).every(inBook);
-  const cls = g.cls[i] = Coach.classify({ pos, move, prev: g.ply[i - 1], a, b, book });
+  const line = Coach.opening(g.base === C.START ? g.keys.slice(1, i + 2).map(inBook) : [null]);
+  const cls = g.cls[i] = Coach.classify({ pos, move, prev: g.ply[i - 1], a, b, ...line });
   // Соперник отзывается на Ваш ход. В учебных эндшпилях и когда времени мало, молчит
   if (S.set.quips && mine && !g.duo && !g.drill && !g.end && i === g.moves.length - 1 && !(g.clock && Math.min(g.clock.w, g.clock.b) < 20000)) {
     const kind = Quips.topic({ cls, check: C.inCheck(g.pos[i + 1]), took: move.cap && !/p/i.test(move.cap), live: S.set.live }), text = kind && Quips.pick(g, i, kind, S.heard);
     if (text) Quips.later(text, S.set.live && Marks.LOUD[cls] ? Marks.time(cls) / pace(g, cls) : 0, () => G === g && !g.end);
   }
   if (S.set.live && !g.duo && i === g.moves.length - 1) {
-    let text = Coach.explain({ pos, move, a, b, cls, mine, secret: !mine }), name = '';
-    if (cls === 'book') for (let k = i + 1; k > 0 && !name; k--) name = BOOK.names[BOOK.book[g.keys[k]]] || '';
-    if (name) text = name + '.';
+    const text = Coach.explain({ pos, move, a, b, cls, mine, secret: !mine, opening: line.name });
     // У соперника анимация только на важных ходах, на остальных просто метка
     if (mine || Marks.LOUD[cls]) {
       Marks.play(g.board, move, cls, { speed: pace(g, cls) });
@@ -787,7 +801,7 @@ DO.draw = () => {
 // Ручной поворот отключает автоматический
 DO.turn = () => { Quips.hide(); G.still = true; G.flip = !G.flip; Marks.stop(G.board); drawGame(G); };
 
-const review = r => Coach.review(C.parse(r.base), r.moves, r.evals, k => r.base === C.START && inBook(k));
+const review = r => Coach.review(C.parse(r.base), r.moves, r.evals, k => (r.base === C.START ? inBook(k) : null));
 
 function finish(g) {
   g.over = true;
@@ -811,6 +825,9 @@ function finish(g) {
     if (top) count('best', top);
     if (own >= 10) { count('acc', r.acc, true); if (!r.count.blunder) count('clean'); }
   } else if (isReal(rec)) rating.note = T('Меньше пяти ходов: в рейтинг и задания не идёт.');
+  // Победа с рейтингом: на главном экране и на «Тропе» ждёт следующий по силе. Соперника, которого Вы уже сменили сами, не трогаем
+  const next = won && rating.elo && S.set.bot === g.bot && BOTS[BOTS.findIndex(b => b.id === g.bot) + 1];
+  if (next && g.bot !== 'mirror') { S.set.bot = next.id; rating.note = T('Следующий соперник: {name}, {elo}', { name: next.name, elo: power(next) }); }
   rating.xp = S.xp - had;
   if (S.set.quips && serious && g.end.win) rating.word = Quips.last(g, won, S.heard);
   saveGames();
@@ -893,10 +910,10 @@ SCREENS.report = g => {
   view.innerHTML = `${topbar(T('Анализ'))}
   ${ears('rtab', 'game', [['game', T('Партия'), 'board'], ['sum', T('Выводы'), 'reports']])}
   <div id="r-game"><div class="arena calls"><div id="b"></div></div>
+  <div class="moves" id="moves">${rows}</div>
   <div class="coach bare" id="coach" aria-live="polite"></div>
   <button class="graph${n > 80 ? ' long' : ''}" id="graph" aria-label="${T('График оценки: коснитесь, чтобы перейти к ходу')}"><svg viewBox="0 0 300 80" preserveAspectRatio="none"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mark)" stop-opacity=".34"/><stop offset="1" stop-color="var(--mark)" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 80 L${way} L300 80z"/><path class="way" d="M${way}"/></svg>${dots.map(([p, i]) => `<i class="d-${p.cls}" style="left:${(i + 1) / n * 100}%;top:${pts[i + 1][1] / 80 * 100}%;background:${Coach.CLASSES[p.cls].color}"></i>`).join('')}<u id="dot"></u><b id="tag"></b></button>
-  <div class="moves" id="moves">${rows}</div>
-  <div class="acts"><button class="btn" data-do="retry">${ic('play')}${T('Сыграть отсюда')}</button><button class="btn ghost" data-do="vars">${ic('bulb')}${T('Варианты')}</button></div>
+  <div class="acts"><button class="btn" data-do="retry">${ic('play')}${T('Играть отсюда')}</button><button class="btn ghost" data-do="vars">${ic('bulb')}${T('Варианты')}</button></div>
   <div id="vars" class="vars" aria-live="polite"></div>
   <button class="btn ghost wide" data-do="pgn">${ic('disk')}${T('Сохранить PGN')}</button>
   <div class="walk"><button data-do="step:prev" aria-label="${T('Предыдущий ход')}">${ic('prev')}</button><button class="go" data-do="auto" aria-label="${T('Показать партию')}">${ic('play')}</button><button data-do="step:next" aria-label="${T('Следующий ход')}">${ic('next')}</button></div></div>
@@ -926,7 +943,7 @@ function jump(to, quiet) {
   const pos = R.pos = p ? C.play(p.pos, p.move) : rep.plies[0].pos;
   const bad = p && Coach.BAD.includes(p.cls);
   R.board.set({ pos, flip: g.side === 'b', last: p?.move, badges: p ? [{ sq: p.move.to, cls: p.cls }] : [], arrows: bad && p.a.best ? [p.a.best] : [], anim: fwd ? p.move : null });
-  $('#coach').innerHTML = p ? coachText(Coach.explain({ pos: p.pos, move: p.move, a: p.a, b: p.b, cls: p.cls, mine: p.side === g.side }), p.cls, `<span class="sc">${Coach.showScore(p.b.v)}</span>`) : `<p>${T('Начальная позиция. Листайте ходы стрелками.')}</p>`;
+  $('#coach').innerHTML = p ? coachText(Coach.explain({ pos: p.pos, move: p.move, a: p.a, b: p.b, cls: p.cls, mine: p.side === g.side, opening: p.opening }), p.cls, `<span class="sc">${Coach.showScore(p.b.v)}</span>`) : `<p>${T('Начальная позиция. Листайте ходы стрелками.')}</p>`;
   Marks.play(R.board, p?.move, p?.cls, { stay: true });
   const [x, y] = [i / n * 100, R.pts[i][1] / 80 * 100], tag = $('#tag');
   $('#dot').style.cssText = `left:${x}%;top:${y}%${p && !plainMove(p.cls) ? `;--mark:${Coach.CLASSES[p.cls].color}` : ''}`;
@@ -934,7 +951,10 @@ function jump(to, quiet) {
   tag.style.cssText = `left:clamp(24px, ${x}%, calc(100% - 24px));top:${y > 45 ? y - 34 : y + 34}%`;
   const box = $('#moves'), at = box.querySelector(`[data-do="step:${i}"]`);
   box.querySelector('.on')?.classList.remove('on');
-  if (at) { at.classList.add('on'); box.scrollTop = at.offsetTop - box.clientHeight / 2; }
+  at?.classList.add('on');
+  // Показанный ход держим посередине строки. Рядом едем плавно, издалека переходим сразу
+  const left = at ? at.offsetLeft - (box.clientWidth - at.offsetWidth) / 2 : 0;
+  box.scrollTo({ left, behavior: quiet || calm.matches || Math.abs(left - box.scrollLeft) > box.clientWidth ? 'auto' : 'smooth' });
   if (quiet) return;
   if (p) Feel.land(R.board, p.move, { sound: moveSound(pos, p.move), still: !fwd });
   if (++R.steps === Math.min(8, n)) { count('reports'); save(); }
@@ -1076,7 +1096,7 @@ function drawPuzzle(text, anim, extra = {}) {
   p.board.set({ pos: p.pos, flip: p.side === 'b', last: p.last, side: p.done || p.lock ? null : p.side, anim, ...extra });
   if (text) $('#coach').innerHTML = `<p>${text}</p>`;
   $('#acts').innerHTML = p.done ? (p.run.mode === 'daily' ? `<button class="btn" data-do="back">${T('Готово')}</button>` : p.run.mode === 'rush' ? '' : `<button class="btn" data-do="pnext">${T('Следующая')}</button>`)
-    : p.run.mode === 'rush' ? '' : `<button class="btn ghost" data-do="phint">${ic('bulb')}<span>${T('Подсказка')}${note}</span></button><button class="btn ghost" data-do="pshow">${ic('eye')}<span>${T('Показать решение')}${note}</span></button>`;
+    : p.run.mode === 'rush' ? '' : `<button class="btn ghost" data-do="phint">${ic('bulb')}<span>${T('Подсказка')}${note}</span></button><button class="btn ghost" data-do="pshow">${ic('eye')}<span>${T('Решение')}${note}</span></button>`;
 }
 // Первая ошибка, подсказка или показ решения: задача уже не решена с первой попытки
 function fail(p) {

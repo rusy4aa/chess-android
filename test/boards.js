@@ -8,7 +8,7 @@ async page => {
     document.body.style.cssText = 'display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:8px;overflow:auto;height:auto';
     document.body.innerHTML = '';
     const cls = ['brilliant', 'great', 'best', 'good', 'dubious', 'mistake', 'blunder', 'book'];
-    for (const s of [0, 1, 2, 3]) for (let b = 0; b < Themes.LIST.length; b++) {
+    for (const s of [0, 1, 2, 3, 4]) for (let b = 0; b < Themes.LIST.length; b++) {
       const wrap = document.createElement('div'), host = document.createElement('div');
       wrap.style.cssText = Themes.css(b) + ';background:var(--bg)'; wrap.append(host); document.body.append(wrap);
       Pieces.use(s);

@@ -31,7 +31,7 @@ async page => {
   await back(); await pick('home'); is('на главной партия сохранена', await see(), ['play', false, -1, 2]);
   is('с главной «Назад» закрывает игру', await back(), false);
   await p.evaluate(() => DO.resume()); await p.waitForTimeout(300); is('продолжили', await see(), ['game', false, 2, 2]);
-  await back(); await pick('resign'); is('сдача спрашивает', await p.evaluate(() => [!sheet.hidden, !!sheet.querySelector('.loss'), G.end]), [true, true, null]);
+  await back(); await pick('resign'); is('сдача спрашивает', await p.evaluate(() => [!sheet.hidden, !!sheet.querySelector('[data-pick="1"] .ic'), G.end]), [true, true, null]);
   await pick('1'); await p.waitForSelector('.duel'); is('итог', await p.evaluate(() => [G.end.win, S.games.length, S.current]), ['b', 1, null]);
   await back(); await back(); is('после партии «Назад» сразу на главную', (await see())[0], 'play');
 

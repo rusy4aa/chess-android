@@ -21,7 +21,7 @@ test('слова тренера в случайных партиях', () => {
       moves.push(at()); p = C.play(p, C.find(p, moves[i]));
     }
     evals.push({ v: v(), best: C.moves(p).length ? C.uci(C.moves(p)[0]) : null });
-    const rep = T.review(C.parse(C.START), moves, evals, () => r(9) === 0);
+    const rep = T.review(C.parse(C.START), moves, evals, () => (r(9) ? '' : null));
     clean(T.summary(rep, 'w'));
     for (const x of rep.plies) for (const mine of [true, false]) for (const f of [{}, { past: true }, { secret: true }]) clean(T.explain({ ...x, mine, ...f }));
     L.digest(rep, 'w');

@@ -14,6 +14,7 @@ const Trail = (() => {
 })();
 
 let looked = '';
+const SHIFT = 18;
 SCREENS.rivals = () => {
   const won = new Set(S.games.filter(g => !g.drill && g.win === g.side).map(g => g.bot));
   looked = rival().id;
@@ -27,16 +28,36 @@ SCREENS.rivals = () => {
 function showRival() {
   const b = botBy(looked);
   $('.pick').innerHTML = `<div><h2>${b.name} <small>${power(b)}</small></h2><p>${b.line}</p></div>${Signs(b.id)}<button class="btn" data-do="take">${T('Выбрать')}</button>`;
-  // На узком экране и при крупном шрифте подпись сбоку не помещается, тогда она под плиткой. Если подписи всё ещё задевают соседей, все они мельче
+  // Имя стоит сбоку от портрета. Не помещается: все подписи мельче, но не меньше четырёх пятых обычного размера, дальше имя уходит под портрет.
+  // У крупного портрета крайнего соперника сбоку места нет никогда: он отъезжает к краю и вверх, чтобы не закрыть имя соседа, а своё берёт под себя
   const edge = view.getBoundingClientRect(), way = $('.trek'), tags = [...way.querySelectorAll('button > span:last-child')], rect = e => e.getBoundingClientRect();
-  const hit = (a, b) => a.left < b.right + 3 && b.left < a.right + 3 && a.top < b.bottom && b.top < a.bottom;
-  const tight = () => { const all = tags.map(rect); return all.some((r, i) => tags.some((e, j) => i !== j && (j > i && hit(r, all[j]) || hit(r, rect(e.parentNode))))); };
-  for (let k = 1; k > 0.5; k -= 0.06) {
+  const on = e => e.parentNode.getAttribute('aria-checked') === 'true', far = e => e.parentNode.classList.contains('left') ? -SHIFT : SHIFT;
+  // Портрет растёт плавно, поэтому его будущее место считаем, а не меряем
+  const tile = e => {
+    const r = rect(e.parentNode), more = on(e) ? r.width * 0.23 + 3 : 0, low = on(e) && e.classList.contains('low'), dx = low ? far(e) : 0, dy = low ? -SHIFT : 0;
+    return { left: r.left - more + dx, right: r.right + more + dx, top: r.top - more + dy, bottom: r.bottom + more + dy };
+  };
+  const hit = (a, b, gap = 3) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom && b.top < a.bottom;
+  const tight = () => { const all = tags.map(rect), pics = tags.map(tile); return all.some((r, i) => tags.some((e, j) => i !== j && (j > i && hit(r, all[j], 8) || hit(r, pics[j])))); };
+  const place = k => {
     way.style.setProperty('--k', k);
     tags.forEach(e => e.classList.remove('low'));
     tags.map(e => [e, rect(e)]).filter(([, r]) => r.left < edge.left + 2 || r.right > edge.right - 2).forEach(([e]) => e.classList.add('low'));
-    if (!tight()) break;
-  }
+  };
+  place(1);
+  const least = 0.8 * 17 / rect(way.querySelector('small')).height; // 17 точек — высота строки «Эло» при обычном тексте в телефоне
+  const fits = beside => {
+    for (let k = 1; k > (beside ? Math.min(0.8, least) : 0.5); k -= 0.06) {
+      place(k);
+      if (!tight() && !(beside && tags.some(e => !on(e) && e.classList.contains('low')))) return true;
+    }
+  };
+  fits(true) || fits(false);
+  tags.forEach(e => {
+    const low = on(e) && e.classList.contains('low'), css = e.parentNode.style;
+    css.setProperty('--gx', `${low ? far(e) : 0}px`);
+    css.setProperty('--gy', `${low ? -SHIFT : 0}px`);
+  });
 }
 DO.rivals = () => go('rivals');
 DO.look1 = id => {

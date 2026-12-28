@@ -2,7 +2,7 @@
 const Notice = (() => {
   const W = 'var(--w)', B = 'var(--b)', INK = 'var(--ink)';
   // Как стоят и лежат фигуры каждого набора: просвет под основанием, размер, на сколько поднять и повернуть лежащую, чтобы она легла на пол
-  const REST = [[0.012, 1, 0.304, 93], [0.0625, 1.1, 0.355, 85], [0.081, 1.1, 0.268, 93.5], [0.081, 1.1, 0.269, 90.5]];
+  const REST = [[0.012, 1, 0.304, 93], [0.0625, 1.1, 0.355, 85], [0.081, 1.1, 0.268, 93.5], [0.081, 1.1, 0.269, 90.5], [0.04, 1.03, 0.287, 91.5]];
   const line = (d, c, w, cls = '') => `<path class="${cls}" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   // Фигура основанием в точке x, y. Движение (move) идёт в своей вложенной группе, поэтому место и размер от него не зависят
   const piece = (p, x, y, h, fill, { turn = 0, lie = false, fade = 1, move = '' } = {}) => {
@@ -63,7 +63,6 @@ const Notice = (() => {
   const tone = kind => TONE[kind] || 't-good';
 
   return {
-    bad: kind => tone(kind) === 't-bad',
     kinds: { scene: Object.keys(SCENES), toast: Object.keys(ICONS) },
     // Нет такого рисунка: окно откроется без него. Вопрос и сообщение важнее картинки
     scene: kind => (SCENES[kind] ? `<div class="scene ${tone(kind)}" aria-hidden="true">${back()}<svg class="act" viewBox="0 0 324 132">${SCENES[kind]()}</svg></div>` : ''),

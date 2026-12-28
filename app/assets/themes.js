@@ -29,8 +29,10 @@ const Themes = (() => {
   // Подложка кнопки на поле: в сторону от надписи, чтобы та на ней не бледнела
   const pad = c => (gap('#ffffff', c) > gap('#000000', c) ? '#000000' : '#ffffff');
   const labels = c => ({ nl: label(c.sq), nd: label(c.dk), pl: pad(c.sq), pd: pad(c.dk), ml: label(mix(c.sel, c.sq, 0.58)), md: label(mix(c.sel, c.dk, 0.58)), ns: label(c.sel) });
-  // Линии на белых и чёрных фигурах: цвет обводки, а где тема её не рисует, цвет фона
-  const colors = i => { const c = paint(i), on = rim => (rim === 'transparent' ? c.bg : rim); return { ...c, ...labels(c), lw: on(c.rw), lb: on(c.rb) }; };
+  // Линии на белых и чёрных фигурах: цвет обводки, а где тема её не рисует, цвет фона. eye — глаза чёрных у «Голема»: золотые, а на светлых фигурах тёмные
+  // pw, pr, pm — белая фигура рядом с доской: на светлых темах с обводкой, как на доске, иначе её не отличить от чёрной
+  const light = i => (LIST[i] || LIST[BASE])[7];
+  const colors = i => { const c = paint(i), on = rim => (rim === 'transparent' ? c.bg : rim); return { ...c, ...labels(c), lw: on(c.rw), lb: on(c.rb), eye: lum(c.bp) < 0.1 ? '#eab65a' : on(c.rb), ...(light(i) ? { pw: c.wp, pr: 'inline', pm: on(c.rw) } : { pw: c.tw, pr: 'none', pm: c.bg }) }; };
   // Значки оценок на светлых темах: тёмный кружок с цветным знаком, как на доске. Цветной кружок там сливался с фоном
   const PLATE = { cb: '18%', cf: '75%', cp: '18%', cx: '#ffffff', cg: '#0d1113' };
   function paint(i) {
