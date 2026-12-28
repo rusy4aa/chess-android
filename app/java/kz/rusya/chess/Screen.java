@@ -44,7 +44,7 @@ public class Screen extends Activity {
     private static final String HOST = "chess.app.local";
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final String AUTHOR = "https://github.com/rusy4aa";
-    private static final int SAVE = 2, OPEN = 3, MAX_FILE = 8 << 20, ICONS = 16;
+    private static final int SAVE = 2, OPEN = 3, MAX_FILE = 8 << 20, ICONS = 23;
     /** Вторая копия прогресса пишется по очереди и не задерживает игру. */
     private static final ExecutorService DISK = Executors.newSingleThreadExecutor();
     private WebView web;
@@ -79,7 +79,7 @@ public class Screen extends Activity {
         web.setWebViewClient(new Files());
         web.addJavascriptInterface(new Bridge(), "Phone");
         setContentView(web);
-        paint(getPreferences(MODE_PRIVATE).getInt("bg", 0xFF21161A), getPreferences(MODE_PRIVATE).getBoolean("light", false));
+        paint(getPreferences(MODE_PRIVATE).getInt("bg", 0xFF101214), getPreferences(MODE_PRIVATE).getBoolean("light", false));
     }
 
     /** Пока страница не нарисовала первый кадр, на экране остаётся системная заставка со значком: без этого значок мигнул бы. */
@@ -108,7 +108,7 @@ public class Screen extends Activity {
         release();
         if (!covered) return;
         covered = false;
-        paint(getPreferences(MODE_PRIVATE).getInt("bg", 0xFF21161A), getPreferences(MODE_PRIVATE).getBoolean("light", false));
+        paint(getPreferences(MODE_PRIVATE).getInt("bg", 0xFF101214), getPreferences(MODE_PRIVATE).getBoolean("light", false));
     }
 
     /**
@@ -306,7 +306,7 @@ public class Screen extends Activity {
     /** Фон и системные панели телефона в цвет темы. На светлой значки панелей тёмные. */
     private void paint(int bg, boolean light) {
         if (covered) {
-            web.setBackgroundColor(0xFF21161A);
+            web.setBackgroundColor(0xFF101214);
             return;
         }
         web.setBackgroundColor(bg);

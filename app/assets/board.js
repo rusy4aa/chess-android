@@ -43,7 +43,7 @@ class Board {
   draw() {
     const { pos, last, marks = [], badges = [], side } = this.s, hl = [], look = {};
     const cell = (i, c) => hl.push(`<i class="${c}" style="${this.place(i)}"></i>`);
-    if (last && S.set.last) { cell(last.from, 'was'); cell(last.to, 'last'); look[last.from] = look[last.to] = 'm'; }
+    if (last && S.set.last) { cell(last.from, 'was'); cell(last.to, 'last'); look[last.from] = 'm'; look[last.to] = 'm to'; }
     marks.forEach(m => cell(Chess.idx(m), 'mark'));
     if (S.set.chk && Chess.inCheck(pos)) cell(Chess.king(pos.b, pos.t), 'chk');
     if (this.sel !== null && this.sel !== undefined) {
@@ -56,6 +56,7 @@ class Board {
       hl.push(`<b class="cf c${k % 2} ${at(56 + k)}" style="left:${k * 12.5}%">${'abcdefgh'[f]}</b><b class="cr c${(k + 1) % 2} ${at(k * 8)}" style="top:${k * 12.5}%">${r}</b>`);
     }
     this.hl.innerHTML = hl.join('');
+    Feel.stay(this);
     // Точки ходов проявляются только у вновь выбранной фигуры
     this.hl.classList.toggle('fresh', this.sel !== this.drawn);
     this.drawn = this.sel;

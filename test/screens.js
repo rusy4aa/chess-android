@@ -14,7 +14,8 @@ async page => {
     await p.waitForFunction(() => PUZ.list.length && LESSONS.length);
     const check = async (name, js, ms = 350) => {
       await p.evaluate(js); await p.waitForTimeout(ms);
-      const l = await p.evaluate(() => [...document.querySelectorAll('button, .bots b, #deal, .about p, h1, h2, h3, .ck, .stat, .chip, .meter span, .cls td, .who b')].filter(e => e.offsetParent && !e.closest('.strip, .times') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30)).concat(view.scrollWidth > view.clientWidth + 1 ? ['ЭКРАН ШИРЕ'] : [], [...document.querySelectorAll('button, select, label')].filter(e => e.offsetParent && !e.closest('.melt')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.5 || r.height < 43.5).map(([e, r]) => `МАЛО ${Math.round(r.width)}×${Math.round(r.height)} ${e.className} ${e.textContent.trim().slice(0, 20)}`)));
+      await p.waitForFunction(() => !view.querySelector(".fx"), null, { timeout: 8000 }).catch(() => {}); // холст анимации оценки шире доски, на экране лишнее обрезано
+      const l = await p.evaluate(() => [...document.querySelectorAll('button, .vs b, .vs em, .vs .line, .pick p, h1, h2, h3, .ck, .stat, .chip, .meter span, .cls td, .who b')].filter(e => e.offsetParent && !e.closest('.strip, .times, .trek') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30)).concat(view.scrollWidth > view.clientWidth + 1 ? ['ЭКРАН ШИРЕ'] : [], [...document.querySelectorAll('button, select, label')].filter(e => e.offsetParent && !e.closest('.melt')).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.5 || r.height < 43.5).map(([e, r]) => `МАЛО ${Math.round(r.width)}×${Math.round(r.height)} ${e.className} ${e.textContent.trim().slice(0, 20)}`)));
       if (l.length) bad[name] = l;
       await p.screenshot({ path: `${shots}${w}-${zoom}-${theme}-${name}.png` });
     };
@@ -22,7 +23,8 @@ async page => {
     await check('play2', () => { view.scrollTop = 1e6; });
     await check('drills', () => go('drills'));
     await check('duo-mode', () => DO.mode('duo'));
-    await check('puzzles', () => { DO.mode('bot'); go('puzzles'); });
+    await check('rivals', () => { DO.mode('bot'); go('rivals'); });
+    await check('puzzles', () => go('puzzles'));
     await check('puzzles2', () => { view.scrollTop = 1e6; });
     await check('lessons', () => go('lessons'));
     await check('stat', () => go('reports'));
@@ -45,5 +47,5 @@ async page => {
     await ctx.close();
     return { w, zoom, theme, errors, bad };
   };
-  return Promise.all([run(412, 860, 0), run(412, 860, 5), run(360, 640, 8), run(320, 640, 0), run(360, 760, 0, 130)]);
+  return Promise.all([run(412, 860, 1), run(412, 860, 16), run(360, 640, 18), run(320, 640, 19), run(360, 760, 17, 130)]);
 }

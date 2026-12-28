@@ -2,7 +2,7 @@ const test = require('node:test');
 const { deepStrictEqual: deep, ok } = require('node:assert');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const dir = path.join(__dirname, '../app/assets'), src = f => fs.readFileSync(path.join(dir, f), 'utf8');
-const box = { S: { set: { theme: 0, pieces: 0 } }, window: {}, console };
+const box = { S: { set: { theme: 1, pieces: 0 } }, window: {}, console };
 vm.runInNewContext(`${src('pieces.js')}\n${src('notice.js')}\nthis.Notice = Notice; this.Pieces = Pieces;`, box);
 const { Notice } = box;
 

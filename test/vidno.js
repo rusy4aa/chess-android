@@ -25,6 +25,9 @@ async page => {
       await p.evaluate(side => { Engine.cancel(); begin({ bot: 'lada', side, base: side === 'w' ? C.START : C.START.replace(' w ', ' b ') }); }, side); await p.waitForTimeout(250);
       const [a, b, c, n, n1, n2] = side === 'w' ? ['e2', 'e3', 'e4', 'g1', 'f3', 'h3'] : ['e7', 'e6', 'e5', 'g8', 'f6', 'h6'], none = () => p.evaluate(() => { G.board.sel = null; G.board.draw(); });
       await coords('в начале'); await set({ coords: true });
+      // Шкала перевеса одинакова за белых и за чёрных: класс поворота чужой стиль однажды уже растянул
+      const ev = await p.evaluate(() => { S.set.bar = true; G.ver++; drawGame(G); $('#ev').classList.remove('off'); $('#ev').classList.toggle('flip', G.side === 'b'); const e = $('#ev'), r = [e.offsetHeight, getComputedStyle(e).backgroundColor]; S.set.bar = false; drawGame(G); $('#ev').classList.add('off'); return r; });
+      if (ev[0] !== 20 || ev[1] !== 'rgba(0, 0, 0, 0)') bad.push(`${at}шкала перевеса ${ev}`);
       await differ('первое касание', [a, b, c], () => tap(a), none);
       await differ('другая фигура', [n, n1, n2], async () => { await tap(a); await tap(n); }, none);
       await coords('после касаний'); await set({ coords: true });

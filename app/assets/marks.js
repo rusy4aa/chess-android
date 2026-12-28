@@ -63,6 +63,25 @@ function tail(c,S,[x0,y0],[x,y],col,a){
   for(const[w,q]of[[.62,.16],[.38,.95]]){const g=c.createLinearGradient(x0,y0,x,y);g.addColorStop(0,hex(col,q*a));g.addColorStop(.55,hex(col,q*a*.62));g.addColorStop(1,hex(col,q*a*.12));c.strokeStyle=g;c.lineWidth=S*w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke()}
   c.restore();
 }
+/* Клетка загорается, когда анимация закончилась, и горит до следующего хода: ровная заливка, светлая рамка и мягкий свет вокруг.
+   Размытие считается один раз в отдельную картинку, дальше она только проявляется */
+const LIT={brilliant:'#4c9da3',great:'#4f9968'},HALO={brilliant:'#63b7bb',great:'#66b380'};
+const litOn=(cls,t)=>LIT[cls]?seg(t,plan(cls).out[1]-120,plan(cls).out[1]+300):0;
+function litCell(S,col,halo,dpr){
+  const e=document.createElement('canvas'),R=S*1.9,c=e.getContext('2d');e.width=e.height=Math.ceil(2*R*dpr);c.scale(dpr,dpr);c.translate(R,R);
+  const box=(q,d)=>{c.beginPath();c.roundRect(-S*q/2,-S*q/2,S*q,S*q,S*d)};
+  c.fillStyle=c.shadowColor=halo;
+  for(const[b,a]of[[.8,.4],[.3,.5]]){c.save();c.globalAlpha=a;c.shadowBlur=S*b*dpr;box(1,.03);c.fill();c.restore()}
+  c.clearRect(-S/2,-S/2,S,S);
+  const g=c.createRadialGradient(0,0,S*.1,0,0,S*.75);g.addColorStop(0,col);g.addColorStop(1,lite(col,.07));c.fillStyle=g;c.fillRect(-S/2,-S/2,S,S);
+  c.save();box(1,0);c.clip();c.shadowColor=lite(col,.3);c.shadowBlur=S*.12*dpr;c.strokeStyle=lite(col,.25);c.lineWidth=S*.05;c.strokeRect(-S/2,-S/2,S,S);c.restore();
+  c.strokeStyle=lite(col,.42);c.lineWidth=S*.035;c.strokeRect(-S*.485,-S*.485,S*.97,S*.97);
+  return e}
+function lit(c,o,cls,t){
+  const q=litOn(cls,t);if(q<=0)return;const S=o.S,[x,y]=mid(o,o.to),R=S*1.9,k=outC(q);
+  o.cell||=litCell(S,LIT[cls],HALO[cls],o.dpr);
+  c.save();c.globalAlpha=k;c.drawImage(o.cell,x-R,y-R,2*R,2*R);c.restore()}
+const fromCell=(c,S,x,y,cls,t,col,a)=>{const q=litOn(cls,t);c.fillStyle=hex(col,a*(1-q));c.fillRect(x-S/2,y-S/2,S,S);if(q>0){c.fillStyle=hex(LIT[cls],.6*q);c.fillRect(x-S/2,y-S/2,S,S)}};
 const linger=(t,hit)=>1-inOut(seg(t,hit+350,hit+850));
 /* под фигурами: след, подсветка поля, кольцо удара */
 function fxUnder(c,t,o){
@@ -70,11 +89,11 @@ function fxUnder(c,t,o){
   c.save();
   if(m>0){
     const x=mix(x0,x1,m),y=mix(y0,y1,m);
-    c.fillStyle=hex('#3fe0cf',.4);c.fillRect(x0-S/2,y0-S/2,S,S);
+    fromCell(c,S,x0,y0,'brilliant',t,'#3fe0cf',.4);
     tail(c,S,[x0,y0],[x,y],'#3fe0cf',linger(t,T.hit));
   }
   if(t>=T.hit){
-    const k=seg(t,T.hit,T.hit+160),pulse=.5+.5*Math.sin((t-T.hit)/260);
+    const k=seg(t,T.hit,T.hit+160)*(1-litOn('brilliant',t)),pulse=.5+.5*Math.sin((t-T.hit)/260);
     rays(c,x1,y1,S,t,o.y-S*1.75);
     glow(c,x1,y1,S*1.5,'90,235,220',.4*k*(.75+.25*pulse));
     frameGlow(c,x1,y1,S,'#6ff0e0',k,pulse);c.globalAlpha=1;
@@ -176,12 +195,12 @@ const NEON='#2fe07a',SILVER='#cfd9de';
 function under(c,t,o,cls){
   const S=o.S,col=color(cls),Z=plan(cls),[x0,y0]=mid(o,o.from),[x,y]=mid(o,o.to),k=inOut(seg(t,...Z.move)),h=t-Z.hit;
   c.save();
-  if(k>0){c.fillStyle=cls==='great'?hex(NEON,.42):hex(col,.3);c.fillRect(x0-S/2,y0-S/2,S,S);
+  if(k>0){cls==='great'?fromCell(c,S,x0,y0,cls,t,NEON,.42):fromCell(c,S,x0,y0,cls,t,col,.3);
     const f=1-seg(t,650,1000),X=mix(x0,x,k),Y=mix(y0,y,k);
     if(cls==='great'||cls==='forced')tail(c,S,[x0,y0],[X,Y],cls==='great'?NEON:SILVER,(cls==='great'?linger(t,Z.hit):.75*(1-inOut(seg(t,850,1200)))));
     else if(LOUD[cls]&&f>0&&Math.hypot(X-x0,Y-y0)>1){const g=c.createLinearGradient(x0,y0,X,Y);g.addColorStop(0,hex(col,0));g.addColorStop(1,hex(col,.5*f));c.strokeStyle=g;c.lineCap='round';c.lineWidth=S*.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(X,Y);c.stroke()}}
   if(h>=0){
-    const q=cl(h/150);let a=cls==='good'?.38:.62;
+    const q=cl(h/150)*(1-litOn(cls,t));let a=cls==='good'?.38:.62;
     if(cls==='dubious'&&h<900)a*=.55+.45*Math.sign(Math.sin(h/70));
     if(cls==='blunder')glow(c,x,y,S*1.7,'229,60,50',.1*q);
     if(cls==='great'){const w=.8+.2*Math.sin(h/240);glow(c,x,y,S*2,'47,224,122',.6*q*w)}
@@ -203,7 +222,7 @@ function over(c,t,o,cls){
     c.lineCap=c.lineJoin='round';
     for(const[w,al,k2]of[[.24,.12+.3*on,SILVER],[.15,.7,dark(col,.75)],[.08,1,q===1?lite(SILVER,on):SILVER]]){c.strokeStyle=hex(k2,al*cl(q*3)*a);c.lineWidth=S*w;
       for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.beginPath();c.moveTo(x+a*d,y+b*(d-l));c.lineTo(x+a*d,y+b*d);c.lineTo(x+a*(d-l),y+b*d);c.stroke()}}
-    const up=back(cl(k*2.2)),pop=1+.14*Math.sin(seg(t,Z.build[1]-60,Z.build[1]+160)*Math.PI),r=mix(S*.36*up*pop,S*.224,out),ix=mix(x+S*.5,x+S*.256,out),iy=mix(y-S*.5,y-S*.256,out);
+    const up=back(cl(k*2.2)),pop=1+.14*Math.sin(seg(t,Z.build[1]-60,Z.build[1]+160)*Math.PI),r=mix(S*.36*up*pop,S*.224,out),ix=mix(Math.min(x+S*.5,o.x+S*7.62),x+S*.256,out),iy=mix(y-S*.5,y-S*.256,out);
     if(r>0){c.fillStyle=dark(col,.8);c.strokeStyle=SILVER;c.lineWidth=S*.035;c.beginPath();c.arc(ix,iy,r,0,7);c.fill();c.stroke();icon(c,cls,ix,iy-r*.06,r*.6,k,t,'#eef3f5')}
     c.restore();return;
   }
@@ -264,7 +283,8 @@ function corner(c,cls,x,y,S,out,r,k,t,col){
 /* ---------- Связь с доской приложения ---------- */
 // Фигуру двигает сама доска, поэтому начинаем почти с удара: след успевает догнать фигуру
 const start=cls=>plan(cls).hit-(cls==='brilliant'?220:LOUD[cls]?150:0);
-const time=cls=>plan(cls).out[1]-start(cls);
+// Клетка должна успеть погореть до ответа соперника
+const time=cls=>plan(cls).out[1]-start(cls)+(LIT[cls]?900:0);
 const DIM={brilliant:.42,great:.42};
 const runs=new WeakMap();
 /* ---------- Трещины на самой фигуре: «Ошибка» и «Зевок» ----------
@@ -298,6 +318,7 @@ function whole(svg){if(!svg?.crk)return;svg.innerHTML=svg.crk;svg.crk=null;svg.c
 const svgAt=(board,sq)=>board.piece(sq)?.firstElementChild;
 /* Доска перерисована: трещины остаются, пока стоит та же позиция, а после следующего хода фигура срастается */
 function sync(board){
+  glowing(board);
   const {pos,last,badges=[]}=board.s,old=board.crk,ply=last&&badges.find(b=>b.sq===last.to&&b.ply!==undefined&&CRACK[b.cls]);
   if(old&&old.pos===pos)return crack(svgAt(board,old.sq),old.cls,'still');
   if(old){
@@ -317,14 +338,32 @@ function reset(r){
 }
 const badge=r=>r.board.top.querySelector(`[data-sq="${r.m.to}"]`);
 function stop(board){const r=runs.get(board);if(!r)return;runs.delete(board);reset(r);r.low.remove();r.top.remove()}
+function fade(r){reset(r);r.top.remove();r.low.classList.add('gone');r.timer=setTimeout(()=>{if(runs.get(r.board)===r)stop(r.board)},300)}
+// Размеры слоёв: g — запас по бокам, up — сверху
+function stage(board){
+  const W=board.host.clientWidth,box=board.host.getBoundingClientRect(),page=(board.host.closest('.view')||board.host).getBoundingClientRect(),g=Math.max(0,Math.min(12,Math.floor(box.left-page.left),Math.floor(page.right-box.right))),up=W/8*1.75;
+  return{W,S:W/8,g,up,w:W+2*g,h:W+up+g,dpr:Math.min(2,devicePixelRatio||1)}}
+/* Клетка загорелась и остаётся: слой уходит под буквы, цифры и отметки взятия, иначе он их закроет.
+   Размер у него в процентах, потому что доска может его сменить */
+function settle(r,{W,g,up,w,h}){
+  const e=r.low;r.lit=true;e.classList.add('lit');e.style.cssText=`left:${-g/W*100}%;top:${-up/W*100}%;width:${w/W*100}%;height:${h/W*100}%`;r.board.hl.before(e)}
+/* Доска перерисована: свечение гаснет после следующего хода, а на той же позиции (поворот доски, возврат в партию) появляется снова */
+function glowing(board){
+  const {pos,last,badges=[]}=board.s,r=runs.get(board);
+  if(r){if(r.lit&&r.pos!==pos){r.lit=false;fade(r)}return}
+  const ply=last&&badges.find(b=>b.sq===last.to&&b.ply!==undefined&&LIT[b.cls]),z=ply&&stage(board);
+  if(!ply||!z.W||!pos.b[ply.sq])return;
+  const n={board,m:last,cls:ply.cls,pos,low:canvas('under'),top:canvas('over')},c=n.low.getContext('2d'),o={S:z.S,x:z.g,y:z.up,from:board.xy(last.from),to:board.xy(last.to),dpr:z.dpr},[x,y]=mid(o,o.from);
+  n.low.width=z.w*z.dpr;n.low.height=z.h*z.dpr;c.scale(z.dpr,z.dpr);
+  fromCell(c,z.S,x,y,ply.cls,1e5,'#000000',0);lit(c,o,ply.cls,1e5);settle(n,z);runs.set(board,n)}
 function play(board,m,cls,{stay=false,delay=0,speed=1}={}){
   stop(board);
   if(!m||!cls)return;
-  const side=Chess.color(board.s.pos.b[m.to]),W=board.host.clientWidth,S=W/8,box=board.host.getBoundingClientRect(),page=board.host.closest('.view').getBoundingClientRect(),g=Math.max(0,Math.min(12,Math.floor(box.left-page.left),Math.floor(page.right-box.right))),up=S*1.75,dpr=Math.min(2,devicePixelRatio||1);
+  const pos=board.s.pos,side=Chess.color(pos.b[m.to]),z=stage(board),{W,S,g,up,w,h,dpr}=z;
   if(!W)return;
   // Плашка помещается в поле над доской. Если поля нет, встаёт поверх строки соперника, а та на это время бледнеет
   const field=board.host.parentElement,room=parseFloat(getComputedStyle(field).getPropertyValue('--room'))||0,u=Math.min(S,Math.max(26,(room-2)/1.3));
-  const r={board,m,cls,low:canvas('under'),top:canvas('over')},w=W+2*g,h=W+up+g;
+  const r={board,m,cls,pos,low:canvas('under'),top:canvas('over')};
   for(const e of[r.low,r.top]){e.width=w*dpr;e.height=h*dpr;e.style.cssText=`left:${-g}px;top:${-up}px;width:${w}px;height:${h}px`}
   board.pcs.before(r.low);board.host.append(r.top);runs.set(board,r);field.classList.toggle('loud',!!LOUD[cls]);
   const a=r.low.getContext('2d'),b=r.top.getContext('2d'),name=Coach.CLASSES[cls].name;
@@ -332,7 +371,7 @@ function play(board,m,cls,{stay=false,delay=0,speed=1}={}){
   const o={S,u,x:g,y:up,from:board.xy(m.from),to:board.xy(m.to),text:name+(cls==='brilliant'||cls==='great'?'!':''),dpr},br=cls==='brilliant',Z=plan(cls);
   const frame=t=>{
     for(const c of[a,b]){c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h)}
-    br?fxUnder(a,t,o):under(a,t,o,cls);
+    br?fxUnder(a,t,o):under(a,t,o,cls);if(litOn(cls,t)>0&&board.s.pos===pos){if(!r.lit)settle(r,z);lit(a,o,cls,t)}
     const da=(DIM[cls]||0)*seg(t,Z.hit,Z.hit+250)*(1-seg(t,...Z.out));
     if(da>0){const[X,Y]=mid(o,o.to);b.fillStyle=`rgba(6,8,10,${da})`;b.beginPath();b.rect(g,up,W,W);b.rect(X+S/2,Y-S/2,-S,S);b.fill('evenodd')}
     br?fxOver(b,t,o):over(b,t,o,cls);
@@ -350,16 +389,16 @@ function play(board,m,cls,{stay=false,delay=0,speed=1}={}){
     const svg=board.piece(m.to)?.firstElementChild;
     if(svg){svg.style.transformOrigin='50% 86%';svg.style.transform=rot||big!==1?`rotate(${rot}rad) scale(${big})`:''}
   };
-  // Конец: метку в углу дальше показывает сама доска, в отчёте остаётся и цвет клетки
-  const done=()=>{reset(r);r.top.remove();if(stay||CRACK[cls])return;r.low.classList.add('gone');r.timer=setTimeout(()=>{if(runs.get(board)===r)stop(board)},300)};
-  if(document.documentElement.classList.contains('calm')){frame(Z.out[0]-60);r.timer=setTimeout(()=>{frame(Z.out[1]);done()},(LOUD[cls]?2400:900)/speed);return}
-  const t0=performance.now(),s0=start(cls)-delay;r.end=t0+(Z.out[1]-s0)/speed;
+  // Конец: метку в углу дальше показывает сама доска, в отчёте остаётся и цвет клетки, у «Бриллианта» и «Сильного» клетка светится до следующего хода
+  const done=()=>{if(!r.lit&&!stay&&!CRACK[cls])return fade(r);reset(r);r.top.remove()};
+  if(document.documentElement.classList.contains('calm')){frame(Z.out[0]-60);r.timer=setTimeout(()=>{frame(Z.out[1]+300);done()},(LOUD[cls]?2400:900)/speed);return}
+  const t0=performance.now(),s0=start(cls)-delay,end=Z.out[1]+(LIT[cls]?300:0);r.end=t0+(Z.out[1]-s0)/speed;
   const tick=n=>{
     // Фигуру уже взяли или доску закрыли
     if(!board.host.isConnected||Chess.color(board.s.pos.b[m.to])!==side)return stop(board);
-    const t=Math.min(Z.out[1],s0+Math.max(0,n-t0)*speed);
+    const t=Math.min(end,s0+Math.max(0,n-t0)*speed);
     frame(t);act(t);
-    if(t<Z.out[1])r.raf=requestAnimationFrame(tick);else done();
+    if(t<end)r.raf=requestAnimationFrame(tick);else done();
   };
   r.raf=requestAnimationFrame(tick);
 }

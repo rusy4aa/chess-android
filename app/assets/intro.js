@@ -6,7 +6,7 @@ const Intro = (() => {
   const rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), rgba = (c, a) => `rgba(${rgb(c)},${a})`;
   const blend = (a, b, k) => '#' + rgb(a).map((v, i) => Math.round(mix(v, rgb(b)[i], k)).toString(16).padStart(2, '0')).join('');
-  const INK = '#21161a', GOLD = '#ffdf9a';
+  const INK = '#101214', GOLD = '#ffdf9a';
 
   // Фигура набора: контуры и линии из pieces.js. foot — низ основания, unit — ширина клетки в единицах рисунка
   const cache = {};
@@ -44,7 +44,7 @@ const Intro = (() => {
     c.fillStyle = blend(o.icon[0], o.bg, seg(t, 120, 420)); c.beginPath(); c.arc(o.x, o.y, mix(96, Math.hypot(o.W, o.H) / 2 + 4, k), 0, 7); c.fill();
     return k;
   }
-  // Конь значка: рисунок «Силуэта», на вспышке меняется на набор игрока
+  // Конь значка: рисунок «Классики», на вспышке меняется на набор игрока
   const KNIGHT = 164 * 0.305 * 288 / 108;
   const hero = (c, o, t, x, foot, size, swap) => {
     const k = seg(t, swap - 60, swap + 60), a = c.globalAlpha;
@@ -156,7 +156,7 @@ const Intro = (() => {
     });
   }
   if (phone) {
-    let set = { theme: 0, pieces: 0 };
+    let set = { theme: Themes.BASE, pieces: 0 };
     try { const s = JSON.parse(localStorage.getItem('chess.v1')).set; if (s.look === 3) set = { ...set, ...s }; } catch { /* первый запуск */ }
     if (phone.fresh() && set.anim !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches) show(set, phone.middle()); else paintBars();
   }

@@ -7,16 +7,16 @@ I18N.add({
   'минута|минуты|минут': 'minute|minutes', 'секунда|секунды|секунд': 'second|seconds', 'день|дня|дней': 'day|days', 'партия|партии|партий': 'game|games', 'партию|партии|партий': 'game|games', 'партии|партиям|партиям': 'game|games', 'задача|задачи|задач': 'puzzle|puzzles', 'задачу|задачи|задач': 'puzzle|puzzles', 'позиция|позиции|позиций': 'position|positions', 'задача решена|задачи решены|задач решено': 'puzzle solved|puzzles solved',
 
   // Соперники
-  'Пумпик': 'Pumpik', 'Только учится ходить конём': 'Still learning how the knight moves',
-  'Тавик': 'Tavik', 'Любит шахи, забывает про защиту': 'Loves checks, forgets about defense',
-  'Лумра': 'Lumra', 'Прыгает конями в самое пекло': 'Jumps into the fire with both knights',
-  'Севрик': 'Sevrik', 'Играет просто и аккуратно': 'Plays simple, careful chess',
-  'Виэлла': 'Viella', 'Клубный игрок, ценит длинные диагонали': 'A club player who loves long diagonals',
-  'Крумм': 'Krumm', 'Терпеливо ждёт Вашей ошибки': 'Waits patiently for your mistake',
-  'Дайра': 'Daira', 'Захватывает открытые линии': 'Takes over the open files',
-  'Орвин': 'Orvin', 'Мастер атаки на короля': 'A master of king attacks',
-  'Гроддор': 'Groddor', 'Движок в полную силу': 'The engine at full strength',
-  'Зеркаль': 'Mirror', 'Подстраивается под Ваш рейтинг': 'Adjusts to your rating',
+  'Гоша': 'Gosha', '«Подожди, пешка назад не ходит?»': '“Wait, can’t pawns move backwards?”',
+  'Лёва Без Щита': 'Leo No-Shield', '«Шах! Ой… а ферзя можно было не отдавать?»': '“Check! Oops… I didn’t have to give up my queen?”',
+  'Рыжий Всадник': 'Red Rider', '«Конь в центре\u00a0— остальное как-\u2060нибудь само.»': '“Knight in the center\u00a0— the rest will sort itself out.”',
+  'Тихон': 'Tikhon', '«Рокировка, центр, порядок. Ничего лишнего.»': '“Castling, center, order. Nothing extra.”',
+  'Маркиза': 'Marquise', '«Два слона\u00a0— уже почти победа.»': '“Two bishops\u00a0— that’s almost a win.”',
+  'Старый Лис': 'Old Fox', '«Ты спешишь. Я\u00a0— никогда.»': '“You rush. I never do.”',
+  'Каменная Леди': 'Stone Lady', '«Ты защищаешь не ту вертикаль.»': '“You’re defending the wrong file.”',
+  'Палач': 'Executioner', '«Никаких разменов. Я иду за королём.»': '“No trades. I’m coming for the king.”',
+  'Гроссмейстер Ноль': 'Grandmaster Zero', '«У тебя один правильный ход. Попробуй найти.»': '“You have one right move. Try to find it.”',
+  'Двойник': 'Double', '«Играю так же, как ты. Только без сомнений.»': '“I play just like you. Only without the doubts.”',
   'Вдвоём': 'Two players', 'Два игрока на одном телефоне': 'Two players on one phone', 'Загруженная партия': 'Imported game',
 
   // Главный экран
@@ -24,6 +24,7 @@ I18N.add({
   'уровень {n}': 'level {n}', '/ {n} опыта': '/ {n} XP', '{days} подряд': '{days} in a row', 'Серия дней: начните сегодня': 'Streak: start today', 'Активных дней на этой неделе: {n} из 7': 'Active days this week: {n} of 7',
   'пн': 'Mo', 'вт': 'Tu', 'ср': 'We', 'чт': 'Th', 'пт': 'Fr', 'сб': 'Sa', 'вс': 'Su',
   'Начните с первого урока': 'Start with the first lesson', 'С компьютером': 'Vs computer', 'Эло': 'Elo', 'Эло {n}': 'Elo {n}', 'Эло: примерная сила соперника': 'Elo: approximate strength of the opponent', 'Вы побеждали': 'You have won',
+  'Соперники': 'Opponents', 'Выбрать': 'Choose', '{a} из {b}': '{a} of {b}', '+{sec} за каждый ход': '+{sec} per move',
   'Часы': 'Clock', 'Ваш цвет': 'Your color', 'Случайно': 'Random', 'Учебные эндшпили': 'Endgame drills', 'Пройдено {a} из {b}': 'Completed {a} of {b}', '{name}, ход {n}': '{name}, move {n}', 'Новая': 'New', 'Начать партию': 'Start game',
   'Начать новую партию?': 'Start a new game?', 'Незаконченная партия будет удалена.': 'The unfinished game will be deleted.',
 
@@ -48,7 +49,7 @@ I18N.add({
   // Партия
   '{name}: «Удачи! Ваш ход.»': '{name}: “Good luck! Your move.”', '{name}: «Удачи! Я начинаю.»': '{name}: “Good luck! I’ll start.”', 'Продолжаем. Ваша позиция сохранена.': 'Let’s continue. Your position was saved.',
   'Ход белых.': 'White to move.', 'Ход чёрных.': 'Black to move.', 'Ваш ход.': 'Your move.', 'Шах!': 'Check!', 'Доска.': 'Board.', 'думает': 'thinking',
-  'Повернуть доску': 'Flip the board', 'Доска': 'Board', 'Вернуть ход': 'Undo move', 'Вернуть': 'Undo', 'Повторить ход': 'Redo move', 'Ничья': 'Draw', 'Спросить тренера': 'Ask the coach', 'Совет': 'Hint', 'Сдаться': 'Resign',
+  'Повернуть доску': 'Flip the board', 'Другая сторона окажется снизу': 'The other side goes to the bottom', 'Доска': 'Board', 'Вернуть ход': 'Undo move', 'Вернуть': 'Undo', 'Повторить ход': 'Redo move', 'Ничья': 'Draw', 'Спросить тренера': 'Ask the coach', 'Совет': 'Hint', 'Сдаться': 'Resign',
   'Соперник тоже сыграл неточно: {move}.': 'Your opponent was inaccurate too: {move}.', 'Соперник тоже ошибся: {move}.': 'Your opponent made a mistake too: {move}.',
   'Ход возвращён. Попробуйте иначе.': 'Move undone. Try something else.', 'Ход повторён.': 'Move redone.',
   'Какой ход лучше': 'What is the best move', 'Покажу стрелкой': 'I’ll show it with an arrow', 'Чем грозит соперник': 'What is the threat', 'Покажу его лучший ход': 'I’ll show your opponent’s best move', 'Кто стоит лучше': 'Who is better', 'Оценю позицию словами': 'I’ll sum up the position in words',
@@ -117,10 +118,10 @@ I18N.add({
 
   // Настройки
   'С': 'From', 'До': 'To', 'Темы': 'Themes', 'Ещё': 'More', 'Фигуры': 'Pieces', 'Вид фигур': 'Piece style', 'На доске': 'On the board', 'Куда может пойти фигура': 'Where a piece can move', 'Последний ход': 'Last move', 'Шах королю': 'King in check', 'Буквы и цифры': 'Letters and numbers', 'Взятые фигуры': 'Captured pieces',
-  'Во время партии': 'During the game', 'Оценки ходов и слова тренера': 'Move ratings and coach comments', 'Шкала перевеса над доской': 'Advantage bar above the board', 'Кнопки «вернуть» и «повторить»': 'Undo and redo buttons',
+  'Во время партии': 'During the game', 'Оценки ходов и слова тренера': 'Move ratings and coach comments', 'Шкала перевеса над доской': 'Advantage bar above the board', 'Реплики соперника': 'Opponent remarks', 'Кнопки «вернуть» и «повторить»': 'Undo and redo buttons',
   'Вдвоём: поворот фигур': 'Two players: turning the pieces', 'К своему игроку': 'Toward each player', 'Без поворота': 'No turning', 'К тому, кто ходит': 'Toward the player to move', 'К тому, кто ходит, сразу': 'Toward the player to move, instantly', 'Вся доска': 'Whole board',
   'Звук и движение': 'Sound and motion', 'Звуки': 'Sounds', 'Вибрация': 'Vibration', 'Анимации': 'Animations',
-  'Силуэт': 'Silhouette', 'Самурай': 'Samurai', 'Стража': 'Guard', 'Готика': 'Gothic', 'Палисандр': 'Rosewood', 'Уголь': 'Charcoal', 'Небо': 'Sky', 'Песок': 'Sand', 'Сад': 'Garden', 'Полночь': 'Midnight',
+  'Классика': 'Classic', 'Сёгун': 'Shogun', 'Гвардия': 'Guard', 'Цитадель': 'Citadel', 'Уголь': 'Charcoal', 'Полночь': 'Midnight', 'Киото': 'Kyoto', 'Обсидиан': 'Obsidian', 'Шалфей': 'Sage', 'Вереск': 'Heather', 'Карта': 'Map', 'Графит': 'Graphite', 'Предгорье': 'Foothills',
   'Иконка приложения как тема': 'App icon matches the theme', 'Иконка сменится, когда Вы выйдете из приложения. Если ярлык пропадёт с рабочего стола, добавьте его снова из списка приложений.': 'The icon changes when you leave the app. If the shortcut disappears from your home screen, add it again from the app list.',
   'Звать поиграть каждый день': 'Remind me to play every day', 'Когда': 'When', 'с {a} до {b}': '{a} to {b}', 'Сколько раз в день': 'Times a day', 'Разрешить уведомления': 'Allow notifications', 'Пример уведомления': 'Sample notification',
   'Копия прогресса': 'Progress backup', 'Партии, рейтинг, уроки и награды в одном файле. Сохраните его перед сменой телефона.': 'Games, rating, lessons and awards in one file. Save it before you change phones.', 'Сохранить в файл': 'Save to file', 'Восстановить': 'Restore', 'Удалить весь прогресс': 'Delete all progress',

@@ -1,5 +1,25 @@
 # История версий / Changelog
 
+## 1.3 · 28.12.2026
+
+[Код](https://github.com/rusy4aa/chess-android/tree/v1.3) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.3)
+
+- Новый главный экран «Лицом к лицу» и «Тропа» с выбором соперника.
+- Семь новых тем: «Киото», «Обсидиан», «Шалфей», «Вереск» и другие.
+- Новые соперники с портретами, они комментируют Ваши ходы.
+- Шах показывает красная дорожка по клеткам от фигуры до короля.
+- Клетка хода «Бриллиант» и «Сильный» после анимации мягко светится до следующего хода.
+
+---
+
+[Code](https://github.com/rusy4aa/chess-android/tree/v1.3) · [Files](https://github.com/rusy4aa/chess-android/releases/tag/v1.3)
+
+- New home screen and a trail for choosing your opponent.
+- Seven new themes: Kyoto, Obsidian, Sage, Heather and more.
+- New opponents with portraits who comment on your moves.
+- Check is shown by a red path from the attacking piece to the king.
+- The square of a Brilliant or Great move glows softly until the next move.
+
 ## 1.2.1 · 27.12.2026
 
 [Код](https://github.com/rusy4aa/chess-android/tree/v1.2.1) · [Файлы](https://github.com/rusy4aa/chess-android/releases/tag/v1.2.1)

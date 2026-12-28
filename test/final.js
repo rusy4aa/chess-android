@@ -40,12 +40,12 @@ async page => {
       const bad = []; S.set.anim = false; applySettings();
       for (const [win, side] of [['w', 'w'], ['b', 'w'], [null, 'w'], ['b', 'b'], ['w', 'b'], [null, 'b']]) {
         await end({ side }, win, win ? 'мат' : 'пат');
-        for (const theme of [0, 1, 4, 5, 8, 11]) for (let set = 0; set < 4; set++) { Final.play(sheet, { set, theme }); if (look().ink < 1500 || Final.busy()) bad.push([win, side, theme, set]); }
+        for (const theme of [1, 11, 16, 17, 18, 19, 20, 21, 22]) for (let set = 0; set < 4; set++) { Final.play(sheet, { set, theme }); if (look().ink < 1500 || Final.busy()) bad.push([win, side, theme, set]); }
       }
       S.set.anim = true; applySettings(); return bad;
     });
-    if (shot) for (const [win, n] of [['w', 'w'], ['b', 'l'], [null, 'd']]) for (let i = 0; i < 6; i++) {
-      await p.evaluate(async ([win, i]) => { S.set.theme = [0, 1, 4, 5, 8, 11][i]; S.set.pieces = i % 4; applySettings(); await end({ side: i % 2 ? 'b' : 'w' }, win && (i % 2 ? C.other(win) : win), win ? 'мат' : 'пат'); await rest(); }, [win, i]);
+    if (shot) for (const [win, n] of [['w', 'w'], ['b', 'l'], [null, 'd']]) for (let i = 0; i < 9; i++) {
+      await p.evaluate(async ([win, i]) => { S.set.theme = [1, 11, 16, 17, 18, 19, 20, 21, 22][i]; S.set.pieces = i % 4; applySettings(); await end({ side: i % 2 ? 'b' : 'w' }, win && (i % 2 ? C.other(win) : win), win ? 'мат' : 'пат'); await rest(); }, [win, i]);
       await (await p.$('.panel')).screenshot({ path: `${shot}-mix-${n}${i}.png` });
     }
   };

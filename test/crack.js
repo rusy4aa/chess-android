@@ -31,6 +31,8 @@ async page => {
       await p.evaluate(() => wait(700)); r.after = await p.evaluate(() => see());
       r.undo = await p.evaluate(async () => { DO.undo(); await wait(500); return see(); });
     }
+    // До трещин фигура своего цвета: переход от цвета темы к color-mix в новых Chromium давал ярко-жёлтый
+    out.paint = await p.evaluate(async ([fen, u]) => { await game(fen, u, 'blunder', 'g8f6'); const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), e = document.querySelector('.crk .shard .body'); c.fillStyle = getComputedStyle(e).fill; c.fillRect(0, 0, 1, 1); let_go(); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); }, [N, 'f3e5']);
     // Все наборы и все фигуры: рисунок после трещин возвращается прежним
     out.sets = await p.evaluate(async () => {
       let bad = 0; const box = document.createElement('div'); box.className = 'board'; box.style.width = '360px'; document.querySelector('.view').append(box);

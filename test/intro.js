@@ -35,7 +35,7 @@ async page => {
   out.game = await boot({ fresh: false, at: 'game' });
   out.off = await boot({ set: { anim: false } });
   out.calm = await boot({ reduce: true });
-  out.light = await boot({ set: { theme: 4, pieces: 1 } });
+  out.light = await boot({ set: { theme: 16, pieces: 1 } });
   const long = r => r.log.off - r.log.on, none = r => !r.log.on;
   const ok = out.under.every(r => r.here === 'play' && r.bot === out.icon.bot && long(r) < long(out.icon)) && long(out.icon) > 1700 && long(out.tap) < long(out.icon) && out.slow.log.off > 3500 && out.slowTap.log.off > 2500 && [out.widget, out.game, out.off, out.calm].every(none) && out.widget.here === 'puzzle' && out.off.log.bars > 0 && [out.icon, out.tap, out.light].every(r => r.log.shown && r.log.bars > r.log.shown && r.here === 'play');
   return { errors, ok, out };

@@ -194,8 +194,8 @@
     if (set.look === LOOK) return set;
     const { board, ...rest } = set;
     // Из 2.0 переносим доску на похожую палитру, до 2.0 оформление было совсем другим
-    if (set.look === 2) return { ...rest, look: LOOK, pieces: 0, theme: [set.theme === 1 ? 1 : 0, 5, 0, 8, 5, 11][board] || 0 };
-    return { ...rest, look: LOOK, theme: 0, pieces: 0, live: true, bar: false };
+    if (set.look === 2) return { ...rest, look: LOOK, pieces: 0, theme: [1, 18, 1, 18, 18, 11][board] || 1 };
+    return { ...rest, look: LOOK, theme: 1, pieces: 0, live: true, bar: false };
   }
   const type = x => (Array.isArray(x) ? 'array' : x === null ? 'null' : typeof x);
   // Запись на телефоне могла испортиться: поле не той формы заменяем начальным, остальное сохраняем

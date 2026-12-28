@@ -30,8 +30,8 @@ async page => {
     out.check = await p.evaluate(async () => {
       const r = {};
       for (const [k, fen, u, side, chk] of [['слон', '4k3/5p2/8/8/2B5/8/8/4K3 w - - 0 1', 'c4b5', 'w', true], ['конь', '4k3/8/8/3N4/8/8/8/4K3 w - - 0 1', 'd5c7', 'w', true], ['двойной', '4r1k1/8/8/8/8/4n3/8/4K3 b - - 0 1', 'e3c2', 'b', true], ['нет', '4k3/8/8/8/2B5/8/8/4K3 w - - 0 1', 'c4d3', 'w', true], ['выключен', '4k3/8/8/3N4/8/8/8/4K3 w - - 0 1', 'd5c7', 'w', false]]) {
-        S.current = null; S.set.chk = chk; begin({ bot: 'lada', side, base: fen }); const g = G; g.busy = true; play(g, u); await wait(170);
-        const seen = document.querySelectorAll('.pulse line').length; await wait(900); r[k] = [seen, document.querySelectorAll('.pulse').length];
+        S.current = null; S.set.chk = chk; begin({ bot: 'lada', side, base: fen }); const g = G; g.busy = true; play(g, u); await wait(170); const dim = () => { const e = g.board.hl.querySelector('.chk'); return e ? +getComputedStyle(e).opacity : null; }, early = [dim()]; drawGame(g); early.push(dim());
+        const seen = document.querySelectorAll('.board > .road').length; await wait(1300); r[k] = [seen, document.querySelectorAll('.road').length, document.querySelectorAll('.hl .chk').length, ...early, dim()];
       }
       S.set.chk = true; go('play'); return r;
     });

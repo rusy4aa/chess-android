@@ -8,10 +8,10 @@ async page => {
   const tap = async sel => { await p.click('#view ' + sel); await p.waitForTimeout(350); }, here = () => p.evaluate(() => window.eval('here'));
 
   await p.evaluate(() => go('play'));
-  out.fits = await p.evaluate(() => $('.clocks').getBoundingClientRect().bottom < $('.start').getBoundingClientRect().top);
+  out.fits = await p.evaluate(() => $('.mins').getBoundingClientRect().bottom < $('.start').getBoundingClientRect().top);
   await tap('.hello button'); out.lesson = await here();
   await p.evaluate(() => { onBack(); S.lessons[LESSONS[0].id] = 1; go('play'); });
-  out.gone = await p.evaluate(() => !$('#view .hello') && !!$('#view .week'));
+  out.gone = await p.evaluate(() => !$('#view .hello') && !!$('#view .vs'));
 
   await p.evaluate(() => { S.set.side = 'w'; DO.start(); }); await p.waitForTimeout(500);
   await tap('[data-do=help]'); out.help = await p.evaluate(() => !sheet.hidden && /Спросить тренера/.test(sheet.textContent));
@@ -33,6 +33,6 @@ async page => {
     return $('#view [data-do=drills] small').textContent;
   });
   await ctx.close();
-  const ok = out.fits && out.lesson === 'lesson' && out.gone && out.help && out.weak.join() === 'openings-weak,puzzle-puzzles,drills-weak' && out.drills === 'Пройдено 2 из 10';
+  const ok = out.fits && out.lesson === 'lesson' && out.gone && out.help && out.weak.join() === 'openings-weak,puzzle-puzzles,drills-weak' && out.drills === '2 из 10';
   return { errors, ok, out };
 }

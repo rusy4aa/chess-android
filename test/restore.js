@@ -24,7 +24,7 @@ async page => {
     await ctx.addInitScript(phone);
     const ready = () => p.waitForFunction(() => started);
     const seed = async (xp, games, cur = null) => {
-      await p.evaluate(([xp, games, cur]) => { flushSpare(); localStorage.clear(); localStorage.setItem('chess.v1', JSON.stringify({ xp, moved: true, strict: true, elo: 912, lessons: { fork: true }, current: cur, set: { look: 3, theme: 5 } })); localStorage.setItem('chess.v1.games', JSON.stringify(games)); }, [xp, games, cur]);
+      await p.evaluate(([xp, games, cur]) => { flushSpare(); localStorage.clear(); localStorage.setItem('chess.v1', JSON.stringify({ xp, moved: true, strict: true, elo: 912, lessons: { fork: true }, current: cur, set: { look: 3, theme: 18 } })); localStorage.setItem('chess.v1.games', JSON.stringify(games)); }, [xp, games, cur]);
       await p.reload(); await ready();
     };
     await p.goto(URL); await ready();
@@ -41,7 +41,7 @@ async page => {
       await seed(640, [game, { ...game, id: 2 }], { ...game, id: undefined });
       await p.evaluate(() => DO.backup());
       const file = await p.evaluate(() => window.file), r = [];
-      await p.evaluate(() => { S.xp = 5; S.games = []; S.elo = 100; S.set.theme = 0; S.current = null; saveGames(); });
+      await p.evaluate(() => { S.xp = 5; S.games = []; S.elo = 100; S.set.theme = 1; S.current = null; saveGames(); });
       for (let k = 0; k < 2; k++) {
         await p.evaluate(t => onFile(t), file);
         r.push(await p.locator('#sheet .scene .act').count(), /2 партии и 640 опыта/.test(await p.textContent('#sheet')));
@@ -50,7 +50,7 @@ async page => {
       }
       await p.reload(); await ready();
       r.push(await state(p), await p.evaluate(() => S.current.moves.join()));
-      return r.join(' ') === '1 true 640,2,912,5,640,2 1 true 640,2,912,5,640,2 640,2,912,5,640,2 e2e4' || r;
+      return r.join(' ') === '1 true 640,2,912,18,640,2 1 true 640,2,912,18,640,2 640,2,912,18,640,2 e2e4' || r;
     }),
     run('отмена', async (p, seed) => {
       await seed(640, [game]); const was = await p.evaluate(() => JSON.stringify([localStorage.getItem(KEY), localStorage.getItem(GAMES)]));
@@ -65,13 +65,13 @@ async page => {
         const bad = [null, '', ' ', 'привет', good.slice(0, -40), '[]', 'null', f({}), f([]), f(null), f({ xp: 'много' }), f({ xp: 5, games: 'нет' }), f({ xp: 5, puzzle: 3 }), f({ xp: 5, daily: '<img src=x>' })];
         return bad.filter(t => { onFile(t); return !sheet.hidden || S.xp !== 640 || S.games.length !== 1; }).length;
       });
-      return r === 0 && await state(p) === '640,1,912,5,640,1' && await p.evaluate(() => toasts.every(t => t[1] === 'error')) || r;
+      return r === 0 && await state(p) === '640,1,912,18,640,1' && await p.evaluate(() => toasts.every(t => t[1] === 'error')) || r;
     }),
     run('старая копия', async p => {
       // Копия 1.2: без новых полей и настроек, доска по-старому. Неизвестные поля и испорченные партии отбрасываются
       await p.evaluate(g => { onFile('\uFEFF' + JSON.stringify({ kind: 'chess-backup', v: 1, state: { xp: 300, elo: 850, games: [g, { ...g, moves: ['e2e5'] }], set: { bot: 'savva', board: 2, theme: 99 }, lessons: { fork: true }, 'чужое': 1 } })); }, game);
       await press(p, 'Восстановить'); await p.waitForFunction(() => here === 'play' && S.xp >= 300);
-      return await p.evaluate(() => S.games.length === 1 && S.set.bot === 'savva' && !!Themes.LIST[S.set.theme] && S.puzzle.rating === 800 && !('чужое' in S) && !!document.querySelector('.rank'));
+      return await p.evaluate(() => S.games.length === 1 && S.set.bot === 'savva' && !!Themes.LIST[S.set.theme] && S.puzzle.rating === 800 && !('чужое' in S) && !!document.querySelector('.vs'));
     }),
     run('нет места', async (p, seed, ready) => {
       await seed(640, [game]);
@@ -86,14 +86,14 @@ async page => {
         await press(p, 'Восстановить'); await p.waitForTimeout(300); r.push(await state(p));
       }
       await p.reload(); await ready(); r.push(await state(p));
-      return r.every(x => x === '640,1,912,5,640,1') || r;
+      return r.every(x => x === '640,1,912,18,640,1') || r;
     }),
     run('сбой обработки', async (p, seed, ready) => {
       await seed(640, [game]);
       await p.evaluate(games => { onFile(Logic.pack({ ...structuredClone(EMPTY), xp: 7, games })); Logic.legal = () => { throw new Error('проверка'); }; }, many);
       await press(p, 'Восстановить'); await p.waitForTimeout(300);
       const now = await state(p); await p.reload(); await ready();
-      return now === '640,1,912,5,640,1' && await state(p) === now || now;
+      return now === '640,1,912,18,640,1' && await state(p) === now || now;
     }),
     run('закрыли посреди восстановления', async (p, seed, ready) => {
       await seed(640, [game]);

@@ -3,43 +3,21 @@
 </p>
 
 <p align="center">
-<img src="screenshots/en/cover.webp" width="100%" alt="Chess for Android. No internet needed to play">
+<img src="screenshots/en/01-oblozhka.webp" width="100%" align="top" alt="Chess, a free game for Android. A Brilliant move lights up on the board">
+<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/en/02-skachat.webp" width="100%" align="top" alt="Download APK, 2 MB"></a>
+<img src="screenshots/en/03-glavnoe.webp" width="100%" align="top" alt="Free, no ads or purchases. Play without internet. All the code is on GitHub. No sign-up">
+<img src="screenshots/en/04-trener.webp" width="100%" align="top" alt="The coach shows a strong move and explains it, the opponent replies">
+<img src="screenshots/en/05-hody.webp" width="100%" align="top" alt="Move animations: Brilliant, Great, Best, Good, Book, Forced, Dubious, Mistake, Blunder and check">
+<img src="screenshots/en/06-soperniki.webp" width="100%" align="top" alt="Ten opponents: from Gosha (300) to Grandmaster Zero (3000), and the Double, who matches your level">
+<img src="screenshots/en/07-uchyoba.webp" width="100%" align="top" alt="37 lessons, 6354 puzzles, 26 opening lines and 10 endgames">
+<img src="screenshots/en/08-razbor.webp" width="100%" align="top" alt="Game review: accuracy, a graph and the key moments">
+<img src="screenshots/en/09-temy.webp" width="100%" align="top" alt="Nine themes: Obsidian, Kyoto, Sage, Charcoal, Heather, Map, Midnight, Graphite, Foothills. Four piece sets">
+<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/en/10-final.webp" width="100%" align="top" alt="Download APK. Android 8.0 or later"></a>
 </p>
 
 <p align="center">
-<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/en/download.png" width="420" alt="Download APK. Android 8.0 or later, 2 MB"></a>
-</p>
-
-<p align="center">
-Play the computer or a friend, solve puzzles, review your games.<br>
-No ads, no sign-up.
-</p>
-
-<p align="center">
-<a href="#installation">How to install</a> · <a href="CHANGELOG.md">What's new in 1.2.1</a><br>
+<a href="#installation">How to install</a> · <a href="CHANGELOG.md">What's new in 1.3</a><br>
 <a href="https://github.com/rusy4aa/chess-android/issues">Report a bug</a> · <a href="ARCHITECTURE.en.md">How the game works</a> · <a href="THIRD_PARTY.md">Licenses</a>
-</p>
-
-## The game in 40 seconds
-
-<p align="center">
-<img src="screenshots/en/demo.webp" width="400" alt="Screen recording: choosing an opponent, coach advice, a brilliant move, the review, a puzzle and a lesson"><br>
-<sub>A recording of the real game</sub>
-</p>
-
-## What is in the game
-
-<p align="center">
-<img src="screenshots/en/soperniki.webp" width="375" alt="10 opponents, from 300 to 3000">
-<img src="screenshots/en/ocenki.webp" width="375" alt="Every move rated: Brilliant, Great, Blunder">
-<img src="screenshots/en/otchet.webp" width="375" alt="Game report: accuracy, graph and key moments">
-<img src="screenshots/en/trener.webp" width="375" alt="Coach advice: a move and the reason">
-<img src="screenshots/en/zadachi.webp" width="375" alt="6354 puzzles in 25 themes">
-<img src="screenshots/en/uroki.webp" width="375" alt="37 lessons, 26 opening lines and 10 endgames">
-<img src="screenshots/en/itog.webp" width="375" alt="A scene at the end: win, draw, loss">
-<img src="screenshots/en/figury.webp" width="375" alt="Piece sets: Silhouette, Samurai, Guard, Gothic">
-<img src="screenshots/en/temy.webp" width="375" alt="Themes: Charcoal, Rosewood, Midnight, Sky, Sand, Garden">
-<img src="screenshots/en/internet.webp" width="375" alt="No internet needed to play. It is only used to check for updates">
 </p>
 
 ## Internet

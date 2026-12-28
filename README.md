@@ -4,43 +4,21 @@
 </p>
 
 <p align="center">
-<img src="screenshots/cover.webp" width="100%" alt="Шахматы для Android. Играть можно и без интернета">
+<img src="screenshots/01-oblozhka.webp" width="100%" align="top" alt="Шахматы, бесплатная игра для Android. На доске загорается ход «Бриллиант»">
+<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/02-skachat.webp" width="100%" align="top" alt="Скачать APK, 2 МБ"></a>
+<img src="screenshots/03-glavnoe.webp" width="100%" align="top" alt="Бесплатно, без рекламы и покупок. Играть можно без интернета. Весь код лежит на GitHub. Без регистрации">
+<img src="screenshots/04-trener.webp" width="100%" align="top" alt="Тренер показывает сильный ход и объясняет его, соперник отвечает репликой">
+<img src="screenshots/05-hody.webp" width="100%" align="top" alt="Анимации ходов: Бриллиант, Сильный, Лучший, Хороший, По теории, Единственный, Сомнительный, Ошибка, Зевок и шах">
+<img src="screenshots/06-soperniki.webp" width="100%" align="top" alt="Десять соперников: от Гоши (300) до Гроссмейстера Ноль (3000) и Двойник, равный Вам">
+<img src="screenshots/07-uchyoba.webp" width="100%" align="top" alt="37 уроков, 6354 задачи, 26 вариантов дебютов и 10 эндшпилей">
+<img src="screenshots/08-razbor.webp" width="100%" align="top" alt="Разбор партии: точность, график и главные моменты">
+<img src="screenshots/09-temy.webp" width="100%" align="top" alt="Девять тем: Обсидиан, Киото, Шалфей, Уголь, Вереск, Карта, Полночь, Графит, Предгорье. Четыре набора фигур">
+<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/10-final.webp" width="100%" align="top" alt="Скачать APK. Android 8.0 и новее"></a>
 </p>
 
 <p align="center">
-<a href="https://github.com/rusy4aa/chess-android/releases/latest/download/shahmaty.apk"><img src="screenshots/download.png" width="420" alt="Скачать APK. Android 8.0 и новее, 2 МБ"></a>
-</p>
-
-<p align="center">
-Играйте с компьютером или вдвоём, решайте задачи, разбирайте свои партии.<br>
-Без рекламы и регистрации.
-</p>
-
-<p align="center">
-<a href="#установка">Как установить</a> · <a href="CHANGELOG.md">Что нового в 1.2.1</a><br>
+<a href="#установка">Как установить</a> · <a href="CHANGELOG.md">Что нового в 1.3</a><br>
 <a href="https://github.com/rusy4aa/chess-android/issues">Сообщить об ошибке</a> · <a href="ARCHITECTURE.md">Как устроена игра</a> · <a href="THIRD_PARTY.md">Лицензии</a>
-</p>
-
-## Игра за 40 секунд
-
-<p align="center">
-<img src="screenshots/demo.webp" width="400" alt="Запись экрана: выбор соперника, совет тренера, блестящий ход, отчёт, задача и урок"><br>
-<sub>Запись настоящей игры</sub>
-</p>
-
-## Что есть в игре
-
-<p align="center">
-<img src="screenshots/soperniki.webp" width="375" alt="10 соперников, от 300 до 3000">
-<img src="screenshots/ocenki.webp" width="375" alt="Оценка каждого хода: «Бриллиант», «Сильный», «Зевок»">
-<img src="screenshots/otchet.webp" width="375" alt="Отчёт о партии: точность, график и ключевые моменты">
-<img src="screenshots/trener.webp" width="375" alt="Совет тренера: ход и объяснение">
-<img src="screenshots/zadachi.webp" width="375" alt="6354 задачи по 25 темам">
-<img src="screenshots/uroki.webp" width="375" alt="37 уроков, 26 вариантов дебютов и 10 эндшпилей">
-<img src="screenshots/itog.webp" width="375" alt="Сценка в конце партии: победа, ничья, поражение">
-<img src="screenshots/figury.webp" width="375" alt="Наборы фигур: «Силуэт», «Самурай», «Стража», «Готика»">
-<img src="screenshots/temy.webp" width="375" alt="Темы: «Уголь», «Палисандр», «Полночь», «Небо», «Песок», «Сад»">
-<img src="screenshots/internet.webp" width="375" alt="Играть можно и без интернета. Он нужен только для проверки обновлений">
 </p>
 
 ## Интернет

@@ -48,18 +48,18 @@ const Dock = (() => {
   let btns, path, cur = PLAY, l, r, raf, morphing, turning, timer, shown = 'p';
   const mid = i => box.clientWidth * (i + 0.5) / 5, out = t => 1 - (1 - t) ** 3;
   function draw() {
-    const w = box.clientWidth, h = box.clientHeight, half = Math.min(35, w / 10 - 1), a = l - half, b = r + half, q = 14;
-    const y = 5 + Math.min(3, (r - l) / 28); // растянутая плашка чуть тоньше, как резинка
-    path.setAttribute('d', `M${a + q} ${y}H${b - q}a${q} ${q} 0 0 1 ${q} ${q}V${h - y - q}a${q} ${q} 0 0 1 -${q} ${q}H${a + q}a${q} ${q} 0 0 1 -${q} -${q}V${y + q}a${q} ${q} 0 0 1 ${q} -${q}z`);
+    // Плашка занимает всю кнопку, от верха меню до низа экрана: рисунок .edge выше самих кнопок на высоту системной полосы
+    const half = box.clientWidth / 10;
+    path.setAttribute('d', `M${l - half} 0H${r + half}V${path.parentNode.clientHeight}H${l - half}z`);
   }
   const rest = () => { cancelAnimationFrame(raf); l = r = mid(cur); draw(); };
   // Крупный текст на узком экране: подписи ряда кнопок уменьшаются, пока между соседними не останется gap точек.
   // Следим и за самими подписями: размер текста в телефоне могут сменить, не закрывая игру
-  function fit(row, gap = 10) {
-    const list = [...row.querySelectorAll('button > span:last-child')], size = () => {
-      row.style.removeProperty('--fit');
-      const wide = Math.max(...list.map(e => e.getBoundingClientRect().width)), room = list[0].parentElement.clientWidth - gap;
-      if (room > 0 && wide > room) row.style.setProperty('--fit', (room / wide).toFixed(3));
+  function fit(row, gap = 10, sel = 'button > span:last-child', key = '--fit') {
+    const list = [...row.querySelectorAll(sel)], size = () => {
+      row.style.removeProperty(key);
+      const wide = Math.max(...list.map(e => e.getBoundingClientRect().width)), room = list[0].closest('button').clientWidth - gap;
+      if (room > 0 && wide > room) row.style.setProperty(key, (room / wide).toFixed(3));
     };
     const eye = new ResizeObserver(size);
     [row, ...list].forEach(e => eye.observe(e));

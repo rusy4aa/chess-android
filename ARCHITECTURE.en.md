@@ -70,6 +70,8 @@ The code is in `app/assets`. There is no bundler: `index.html` loads the files i
 | `engine.js` | Talking to the engine |
 | `app.js`, `more.js` | Screens, the game itself, saving progress |
 | `board.js`, `marks.js`, `feel.js` | The board, review animations, move feedback |
+| `rivals.js`, `faces.js`, `signs.js` | The trail for choosing an opponent, portraits and signs of the opponents |
+| `quips.js`, `quips-en.js` | What opponents say about your moves |
 | `final.js` | The scene with the kings in the game result window |
 | `themes.js`, `scenes.js`, `pieces.js` | Themes, backgrounds and pieces drawn in code |
 | `i18n.js`, `lang.js`, `en-*.js` | Language. The Russian string is the key, English strings are in dictionaries |

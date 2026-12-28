@@ -23,9 +23,10 @@ async page => {
   await say(p, 'new', INFO); is('в партии молчит', await win(p), false);
   await p.evaluate(() => go('puzzles')); is('в задачах молчит', await win(p), false);
   await p.evaluate(() => go('play')); is('на главной показала', await win(p), true);
+  is('ни одна кнопка не обведена, окно не прокручено', await p.evaluate(() => [sheet.contains(document.activeElement), !!sheet.querySelector('button:focus'), sheet.firstChild.scrollTop]), [true, false, 0]);
   is('анимация идёт', await p.evaluate(() => sheet.querySelectorAll('.shine').length), 2);
   is('до трёх строк, без разметки', await p.evaluate(() => [sheet.querySelectorAll('li').length, sheet.querySelectorAll('img').length, window.hacked || 0]), [3, 0, 0]);
-  await p.waitForFunction(() => !sheet.querySelector('.shine'), null, { timeout: 9000 }); is('после анимации обычное окно', await p.evaluate(() => [sheet.querySelector('.tile').style.cssText.includes('opacity'), sheet.querySelector('.emblem b').getAttribute('style') || '']), [false, '']);
+  await p.waitForFunction(() => !sheet.querySelector('.shine'), null, { timeout: 9000 }); is('после анимации обычное окно', await p.evaluate(() => [sheet.querySelector('.tile').style.cssText.includes('opacity'), sheet.querySelector('.newver b').getAttribute('style') || '']), [false, '']);
   await p.evaluate(() => onBack()); is('«Назад» закрыла', [await win(p), await p.evaluate(() => here)], [false, 'play']);
   await p.evaluate(() => { go('puzzles'); go('play'); }); is('второй раз не показала', await win(p), false);
   await p.reload(); await p.waitForFunction(() => started); await p.waitForTimeout(100);

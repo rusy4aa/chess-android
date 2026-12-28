@@ -71,7 +71,7 @@ async page => {
     },
     async clock() {
       const p = await open('clock'), out = {};
-      await p.evaluate(() => { go('play'); DO.pick('clock', 2); DO.pick('bot', 'knopka'); });
+      await p.evaluate(() => { go('rivals'); DO.look1('knopka'); DO.take(); DO.minutes(3); if (!$('[data-plus]').checked) $('[data-plus]').click(); });
       await p.shot('play');
       await p.evaluate(() => DO.start());
       out.start = await p.evaluate(async () => {

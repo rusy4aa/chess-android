@@ -2,9 +2,10 @@
 async page => {
   const errors = [], ctx = await page.context().browser().newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), out = {};
   p.on('pageerror', e => errors.push(e.message));
+  await p.addInitScript(() => { window.deal = () => [document.querySelector('.vs').innerText, document.querySelector('.mins [aria-checked=true]').innerText, document.querySelector('[data-plus]').checked].join(' ').replace(/\s+/g, ' '); });
   const open = async () => { await p.goto('http://localhost:8321/app/assets/index.html'); await p.addScriptTag({ url: '/test/auto.js' }); await p.waitForFunction(() => PUZ.list.length && LESSONS.length); await p.waitForTimeout(400); };
   const tap = k => p.click(`[data-do="nav:${k}"]`), nav = () => p.evaluate(() => [here, S.nav, document.querySelector('#tabs [aria-current]').innerText.trim()]);
-  const edge = () => p.evaluate(() => { const d = document.querySelector('#tabs .edge path').getAttribute('d'), m = /H([\d.-]+)a.*?H([\d.-]+)a10 10 0 0 0 10 -10/.exec(d); return m ? [Math.round(m[1]), Math.round(m[2])] : d; });
+  const edge = () => p.evaluate(() => { const d = document.querySelector('#tabs .edge path').getAttribute('d'), m = /^M([\d.-]+) 0H([\d.-]+)V/.exec(d); return m ? [Math.round(m[1]), Math.round(m[2])] : d; });
   await open();
   out.order = await p.evaluate(() => [here, ...[...document.querySelectorAll('#tabs button')].map(b => b.innerText.trim())].join(' '));
   out.rest = await edge();
@@ -18,10 +19,10 @@ async page => {
   out.full = await p.evaluate(() => document.querySelector('.pc-in').getAttribute('d') === Pieces.PATH['pnbrqk'[S.nav]]);
   for (const k of ['puzzles', 'lessons', 'reports', 'play']) { await tap(k); await p.waitForTimeout(30); }
   // Выбор и фигура переживают перезапуск, программный переход фигуру не меняет
-  await p.evaluate(() => { DO.pick('bot', 'orlan'); DO.pick('clock', 4); DO.pick('side', 'b'); go('puzzles'); go('play'); });
-  out.deal = await p.evaluate(() => document.querySelector('#deal').textContent); const was = (await nav())[1];
+  await p.evaluate(() => { go('rivals'); DO.look1('orlan'); DO.take(); DO.minutes(5); $('[data-plus]').click(); DO.side(); go('puzzles'); go('play'); });
+  out.deal = await p.evaluate(() => deal()); const was = (await nav())[1];
   await open();
-  out.again = [await p.evaluate(() => document.querySelector('#deal').textContent) === out.deal, (await nav())[1] === was];
+  out.again = [await p.evaluate(() => deal()) === out.deal, (await nav())[1] === was];
   out.start = await p.evaluate(async () => { DO.start(); await wait(300); return [G.bot, G.side, G.clock.i, tabs.hidden]; });
   // Из партии в настройки и обратно
   out.back = await p.evaluate(async () => { await myTurn(G); G.board.onMove(C.moves(cur(G))[0]); await wait(300); const n = G.moves.length; DO.settings(); await wait(100); const a = [here, tabs.hidden]; onBack(); await wait(200); return [...a, here, G.moves.length >= n]; });

@@ -6,7 +6,7 @@ const of = (a, b) => T('{a} из {b}', { a, b });
 const onDay = d => new Date(d).toLocaleDateString(I18N.lang, { day: 'numeric', month: 'long' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const DEV = 'rusy4aa', VERSION = '1.2.1';
+const DEV = 'rusy4aa', VERSION = '1.3';
 
 // ── Состояние ────────────────────────────────────────────
 // Партии лежат отдельно: их много, а остальное сохраняется после каждого хода
@@ -16,11 +16,12 @@ const EMPTY = {
   elo: 800, hist: [800], own: [], lines: {}, medals: {}, stat: { ...Logic.STAT }, moved: false, strict: false, weekBonus: '', rep: {},
   upd: { day: '', seen: '', info: null }, // обновление: когда спрашивали, о какой версии уже сказали, что нашли
   nav: 0, // фигура на кнопке «Играть»
+  heard: {}, // что соперники уже говорили
   puzzle: { rating: 800, solved: 0, failed: 0, debt: 0, seen: [], hist: [800], wrong: [] },
   // faces: куда вдвоём смотрят фигуры. 4 каждая сторона к своему игроку, 0 все вниз, к ходящему: 1 фигуры плавно, 2 фигуры сразу, 3 вся доска
-  set: { look: 3, theme: 0, pieces: 0, hints: true, last: true, chk: true, undo: true, taken: true, faces: 4, icon: true, bot: 'timur', side: 'w', duo: false, clock: 0, sound: true, vibro: true, anim: true, live: true, bar: false, coords: true, remind: true, from: 10, to: 21, times: 1, news: true },
+  set: { look: 3, theme: Themes.BASE, pieces: 0, hints: true, last: true, chk: true, undo: true, taken: true, faces: 4, icon: true, bot: 'timur', side: 'w', duo: false, clock: 0, sound: true, vibro: true, anim: true, live: true, quips: true, bar: false, coords: true, remind: true, from: 10, to: 21, times: 1, news: true },
 };
-// Новичку первым предлагаем Тавика. В старых записях и копиях без выбранного соперника остаётся прежний
+// Новичку первым предлагаем Лёву Без Щита. В старых записях и копиях без выбранного соперника остаётся прежний
 const OLD = { ...EMPTY, set: { ...EMPTY.set, bot: 'lada', coords: false } };
 // Хранилище может быть переполнено или недоступно: игра из-за этого останавливаться не должна
 const store = {
@@ -109,18 +110,18 @@ const inBook = k => k in BOOK.book;
 
 // Имена можно менять, id нельзя: по ним хранятся партии
 const BOTS = [
-  { id: 'knopka', name: T('Пумпик'), tile: '#6B5031', elo: 300, slip: 0.45, soft: 260, depth: 2, piece: 'p', line: T('Только учится ходить конём') },
-  { id: 'timur', name: T('Тавик'), tile: '#2F5452', elo: 600, slip: 0.22, soft: 170, depth: 3, piece: 'p', line: T('Любит шахи, забывает про защиту') },
-  { id: 'lada', name: T('Лумра'), tile: '#613A4C', elo: 900, slip: 0.1, soft: 95, depth: 5, piece: 'n', line: T('Прыгает конями в самое пекло') },
-  { id: 'savva', name: T('Севрик'), tile: '#3D4C34', elo: 1150, slip: 0.04, soft: 55, depth: 7, piece: 'n', line: T('Играет просто и аккуратно') },
-  { id: 'vera', name: T('Виэлла'), tile: '#2C4763', elo: 1400, piece: 'b', line: T('Клубный игрок, ценит длинные диагонали') },
-  { id: 'grach', name: T('Крумм'), tile: '#45423F', elo: 1700, piece: 'b', line: T('Терпеливо ждёт Вашей ошибки') },
-  { id: 'dinara', name: T('Дайра'), tile: '#563536', elo: 2000, piece: 'r', line: T('Захватывает открытые линии') },
-  { id: 'orlan', name: T('Орвин'), tile: '#303A50', elo: 2400, piece: 'q', line: T('Мастер атаки на короля') },
-  { id: 'titan', name: T('Гроддор'), tile: '#3A3350', elo: 3000, max: true, piece: 'k', line: T('Движок в полную силу') },
+  { id: 'knopka', name: T('Гоша'), elo: 300, slip: 0.45, soft: 260, depth: 2, piece: 'p', line: T('«Подожди, пешка назад не ходит?»') },
+  { id: 'timur', name: T('Лёва Без Щита'), elo: 600, slip: 0.22, soft: 170, depth: 3, piece: 'p', line: T('«Шах! Ой… а ферзя можно было не отдавать?»') },
+  { id: 'lada', name: T('Рыжий Всадник'), elo: 900, slip: 0.1, soft: 95, depth: 5, piece: 'n', line: T('«Конь в центре\u00a0— остальное как-\u2060нибудь само.»') },
+  { id: 'savva', name: T('Тихон'), elo: 1150, slip: 0.04, soft: 55, depth: 7, piece: 'n', line: T('«Рокировка, центр, порядок. Ничего лишнего.»') },
+  { id: 'vera', name: T('Маркиза'), elo: 1400, piece: 'b', line: T('«Два слона\u00a0— уже почти победа.»') },
+  { id: 'grach', name: T('Старый Лис'), elo: 1700, piece: 'b', line: T('«Ты спешишь. Я\u00a0— никогда.»') },
+  { id: 'dinara', name: T('Каменная Леди'), elo: 2000, piece: 'r', line: T('«Ты защищаешь не ту вертикаль.»') },
+  { id: 'orlan', name: T('Палач'), elo: 2400, piece: 'q', line: T('«Никаких разменов. Я иду за королём.»') },
+  { id: 'titan', name: T('Гроссмейстер Ноль'), elo: 3000, max: true, piece: 'k', line: T('«У тебя один правильный ход. Попробуй найти.»') },
 ];
 const SPECIAL = {
-  mirror: { id: 'mirror', name: T('Зеркаль'), tile: '#264852', piece: 'q', line: T('Подстраивается под Ваш рейтинг') },
+  mirror: { id: 'mirror', name: T('Двойник'), piece: 'q', line: T('«Играю так же, как ты. Только без сомнений.»') },
   duo: { id: 'duo', name: T('Вдвоём'), piece: 'k', line: T('Два игрока на одном телефоне') },
   pgn: { id: 'pgn', name: T('Загруженная партия'), piece: 'b', line: '' },
 };
@@ -204,7 +205,7 @@ const topbar = (title, extra = '<span></span>') => `<header class="bar"><button 
 // Экран вкладки
 const page = title => `<header class="top"><h1>${title}</h1></header>`;
 // Строка списка: значок или фигура, заголовок, пояснение
-const mini = p => `<span class="mini">${Pieces.svg(p)}</span>`, ava = b => (b.tile ? Faces.html(Themes.LIST[S.set.theme]?.[0], b.tile, Pieces.svg(b.piece.toUpperCase())) : mini(b.piece.toUpperCase())), sign = n => `<span class="mini">${ic(n)}</span>`;
+const mini = p => `<span class="mini">${Pieces.svg(p)}</span>`, ava = b => (Faces.has(b.id) ? Faces.html(b.id, S.set.pieces) : mini(b.piece.toUpperCase())), sign = n => `<span class="mini">${ic(n)}</span>`;
 const line = (to, pic, t, d = '', end = ic('next')) => `<button data-do="${to}">${pic}<span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span>${end}</button>`;
 
 const toasts = [];
@@ -242,10 +243,11 @@ let onSheet = null;
 // look: '' — окно снизу, 'result' — итог партии по центру, 'asks' — вопрос со сценкой по центру
 function ask(html, onPick, look = '') {
   sheet.className = `veil ${look}`;
-  sheet.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${html}</div>`;
+  sheet.innerHTML = `<div class="panel" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
   sheet.hidden = false;
   onSheet = onPick;
-  sheet.querySelector('button')?.focus();
+  // Фокус на самом окне: на кнопке WebView рисует рамку, хотя её никто не выбирал
+  sheet.firstChild.focus({ preventScroll: true });
 }
 const closeSheet = () => { if (!sheet.hidden) melt(sheet); sheet.hidden = true; onSheet = null; $('.ends')?.classList.remove('wait'); };
 sheet.onclick = e => {
@@ -258,7 +260,7 @@ const confirmSheet = (title, text, yes, fn, kind) => ask(`${Notice.scene(kind)}<
 // ── Навигация ────────────────────────────────────────────
 const TABS = { puzzles: T('Задачи'), lessons: T('Уроки'), play: T('Играть'), reports: T('Прогресс'), settings: T('Настройки') };
 const SCREENS = {};
-const UP = { ranks: 'play', drills: 'play', weak: 'reports', medals: 'reports', import: 'reports', openings: 'lessons', line: 'openings', licenses: 'settings', license: 'licenses' };
+const UP = { ranks: 'play', rivals: 'play', drills: 'play', weak: 'reports', medals: 'reports', import: 'reports', openings: 'lessons', line: 'openings', licenses: 'settings', license: 'licenses' };
 let started = false, here = 'play', parent = null, leave = null;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = { get matches() { return !S.set.anim || still.matches; } };
@@ -299,7 +301,7 @@ function go(name, arg, from, tap) {
 // Вкладки внутри экрана: плашка переезжает под открытую вкладку
 const ears = (act, now, list) => `<div class="ears" role="tablist" style="--n:${list.length};--i:${list.findIndex(([k]) => k === now)}"><i></i>${list.map(([k, t, i]) => `<button role="tab" aria-selected="${k === now}" data-do="${act}:${k}">${i ? ic(i) : ''}<span>${t}</span></button>`).join('')}</div>`;
 // 46 точек занимают значок, промежуток и поля
-const fitEars = () => { const e = view.querySelector('.ears'); if (e) Dock.fit(e, 46); };
+const fitEars = () => { const e = view.querySelector('.ears'), v = view.querySelector('.vs:not(.duo2)'); if (e) Dock.fit(e, 46); if (v) { Dock.fit(v, 58, '.vsbtn > span'); Dock.fit(v, 30, '.man b > span', '--name'); } };
 function swap() {
   const was = view.querySelector('.ears')?.style.getPropertyValue('--i');
   repaint();
@@ -364,11 +366,11 @@ window.onPhone = () => { onReturn(); if (started && Phone.startAt() === 'daily')
 
 // ── Играть ───────────────────────────────────────────────
 const SIDES = { w: T('Белые'), r: T('Случайно'), b: T('Чёрные') };
+// Имя из нескольких слов в тесных местах идёт в две строки
+const twoLines = name => name.replace(' ', '<br>');
 const rivals = () => [botBy('mirror'), ...BOTS], power = b => T('Эло {n}', { n: b.elo });
 // Запись могла прийти из чужой копии: неизвестного соперника заменяем
 const rival = () => rivals().find(b => b.id === S.set.bot) || botBy('lada');
-const clockName = () => timeName(TIMES[S.set.clock] || TIMES[0]);
-const deal = () => (S.set.duo ? clockName() : `${rival().name} · ${clockName()} · ${SIDES[S.set.side] || SIDES.w}`);
 // Неделя: пешка на каждом занятом дне, ферзь — награда за все семь
 function weekRow() {
   const week = Q.weekDays(S), wd = (new Date().getDay() + 6) % 7;
@@ -377,33 +379,53 @@ function weekRow() {
 const drilled = id => S.games.some(g => g.drill === id && passed(g));
 // Новичку вместо пустой недели: пока нет ни одного урока и сыграно меньше пяти партий
 const firstLesson = () => (LESSONS[0] && !LESSONS.some(l => S.lessons[l.id]) && S.games.length < 5 ? `<section class="list hello">${line('lesson:' + LESSONS[0].id, mini(LESSONS[0].piece.toUpperCase()), T('Начните с первого урока'), esc(LESSONS[0].title))}</section>` : '');
+// Фигура стоит в двух цветах сразу: смена цвета сдвигает границу между ними, «Случайно» оставляет её посередине
+const fighter = (p, id = '') => `<span class="fig">${id && Signs(id)}${Pieces.svg(p.toUpperCase())}${Pieces.svg(p.toLowerCase())}</span>`;
+// «Лицом к лицу»: слева Вы, справа соперник. Вдвоём за одним телефоном слева белые, справа чёрные
+function versus() {
+  const s = S.set, lv = Q.level(S.xp), b = rival();
+  if (s.duo) return `<div class="vs duo2" data-side="w"><div class="camp">${fighter('k')}<b>${SIDES.w}</b></div><div class="camp">${fighter('k')}<b>${SIDES.b}</b></div></div>`;
+  return `<div class="vs${b.name.includes(' ') ? ' pair' : ''}" data-side="${SIDES[s.side] ? s.side : 'w'}"><div class="camp"><button class="man" data-do="ranks" aria-label="${T('Ранги и уровни')}">${fighter(lv.piece, 'you')}<b><span>${T('Вы')}</span></b><em>${power(S)}</em><span class="line">${T(lv.title)}, ${T('уровень {n}', { n: lv.n })}<i><i style="width:${(S.xp - lv.from) / (lv.to - lv.from) * 100}%"></i></i></span></button><button class="vsbtn" data-do="side">${sideName()}</button></div>
+  <div class="camp"><button class="man" data-do="rivals" tabindex="-1" aria-hidden="true">${fighter(b.piece, b.id)}<b><span>${twoLines(b.name)}</span></b><em>${power(b)}</em><span class="line">${b.line}</span></button><button class="vsbtn" data-do="rivals" aria-label="${T('Соперник')}: ${b.name}, ${power(b)}"><span>${T('Соперник')}</span>${ic('next')}</button></div></div>`;
+}
+const sideName = () => `<i></i><span aria-label="${T('Ваш цвет')}: ${SIDES[S.set.side] || SIDES.w}">${SIDES[S.set.side] || SIDES.w}</span>${ic('rotate')}`;
+// Минуты и добавка выбираются отдельно, а хранится по-прежнему номер пары из TIMES
+const MINUTES = [...new Set(TIMES.map(t => t[0]))], clockAt = (m, more) => Math.max(0, TIMES.findIndex(t => t[0] === m && !!t[1] === !!(m && more)));
+function clocks() {
+  const [m, inc] = TIMES[S.set.clock] || TIMES[0], sec = m ? TIMES[clockAt(m, 1)][1] : 0;
+  return `<div class="times-h"><h2>${T('Часы')}</h2><small aria-live="polite">${timeNote([m, 0])}</small></div>
+  <div class="mins" role="radiogroup" aria-label="${T('Часы')}">${MINUTES.map(v => `<button role="radio" aria-checked="${v === m}" data-do="minutes:${v}" aria-label="${timeName([v, 0])}">${v || '∞'}</button>`).join('')}</div>
+  <label class="sw plus" ${m ? '' : 'style="visibility:hidden"'}><span>${T('+{sec} за каждый ход', { sec: `${sec} ${plural(sec, 'секунда', 'секунды', 'секунд')}` })}</span><input type="checkbox" data-plus ${inc ? 'checked' : ''}><i></i></label>`;
+}
 SCREENS.play = () => {
-  const s = S.set, c = S.current, lv = Q.level(S.xp), st = Q.streak(S), now = rival();
-  const won = new Set(S.games.filter(g => !g.drill && g.win === g.side).map(g => g.bot));
-  const radio = (k, v, on, html, cls = '') => `<button class="${cls}" role="radio" aria-checked="${on}" data-do="pick:${k}:${v}">${html}</button>`;
-  view.innerHTML = `${firstLesson() || `<section><button class="wk" data-do="ranks">${weekRow()}</button></section>`}
-  <button class="rank" data-do="ranks" aria-label="${T('Ранги и уровни')}">${Pieces.svg(lv.piece)}<div><div class="name"><h1>${T(lv.title)} <small>${T('уровень {n}', { n: lv.n })}</small></h1><span>${S.xp - lv.from} <small>${T('/ {n} опыта', { n: lv.to - lv.from })}</small></span></div><div class="xp"><i style="width:${(S.xp - lv.from) / (lv.to - lv.from) * 100}%"></i></div><small>${st ? T('{days} подряд', { days: `${st} ${plural(st, 'день', 'дня', 'дней')}` }) : T('Серия дней: начните сегодня')}</small></div>${ic('next')}</button>
-  ${ears('mode', s.duo ? 'duo' : 'bot', [['bot', T('С компьютером'), 'one'], ['duo', T('Вдвоём'), 'duo']])}
-  <div class="pane">${s.duo ? '' : `<section><p class="note">${T('Эло: примерная сила соперника')}</p><div class="bots" role="radiogroup" aria-label="${T('Соперник')}">${rivals().map(b => radio('bot', b.id, b.id === now.id, `${ava(b)}<b>${b.name}</b><small>${power(b)}</small>${won.has(b.id) ? `<i title="${T('Вы побеждали')}">${ic('check')}</i>` : ''}`)).join('')}</div>
-  <div class="about" aria-live="polite">${rivals().map(b => `<p data-for="bot:${b.id}" class="${b.id === now.id ? 'on' : ''}">${b.name} · ${power(b)}<small>${b.line}</small></p>`).join('')}</div></section>`}
-  <section><h2>${T('Часы')}</h2><div class="clocks" role="radiogroup" aria-label="${T('Часы')}">${TIMES.map((t, i) => radio('clock', i, s.clock === i, timeName(t))).join('')}</div>
-  <div class="about" aria-live="polite">${TIMES.map((t, i) => `<p data-for="clock:${i}" class="${s.clock === i ? 'on' : ''}"><small>${timeNote(t)}</small></p>`).join('')}</div></section>
-  ${s.duo ? '' : `<section><h2>${T('Ваш цвет')}</h2><div class="seg" role="radiogroup" aria-label="${T('Ваш цвет')}">${Object.entries(SIDES).map(([k, t]) => radio('side', k, s.side === k, t)).join('')}</div></section>
-  <section class="list">${line('drills', '', T('Учебные эндшпили'), T('Пройдено {a} из {b}', { a: DRILLS.filter(d => drilled(d.id)).length, b: DRILLS.length }))}</section>`}</div>
-  <div class="start">${c ? `<button class="btn" data-do="resume"><span>${ic('play')}${T('Продолжить')}</span><small>${T('{name}, ход {n}', { name: botBy(c.bot).name, n: Math.floor(c.moves.length / 2) + 1 })}</small></button><button class="btn ghost" data-do="start">${T('Новая')}</button>` : `<button class="btn" data-do="start"><span>${ic('play')}${T('Начать партию')}</span><small id="deal">${deal()}</small></button>`}</div>`;
-  // Крупный шрифт телефона: имена не влезли, значит, соперников в ряду меньше
-  const bots = $('.bots');
-  for (let n = 4; bots && n > 2 && [...bots.querySelectorAll('b, small')].some(e => e.scrollWidth > e.clientWidth); n--) bots.style.setProperty('--n', n);
+  const s = S.set, c = S.current;
+  view.innerHTML = `${firstLesson()}${ears('mode', s.duo ? 'duo' : 'bot', [['bot', T('С компьютером'), 'one'], ['duo', T('Вдвоём'), 'duo']])}
+  <div class="pane">${versus()}<section class="clock">${clocks()}</section>
+  ${s.duo ? '' : `<button class="ends-row" data-do="drills">${Pieces.svg('R')}<span>${T('Учебные эндшпили')}</span><small>${T('{a} из {b}', { a: DRILLS.filter(d => drilled(d.id)).length, b: DRILLS.length })}</small>${ic('next')}</button>`}</div>
+  <div class="start">${c ? `<button class="btn" data-do="resume"><span>${ic('play')}${T('Продолжить')}</span><small>${T('{name}, ход {n}', { name: botBy(c.bot).name, n: Math.floor(c.moves.length / 2) + 1 })}</small></button><button class="btn ghost" data-do="start">${T('Новая')}</button>` : `<button class="btn" data-do="start"><span>${ic('play')}${T('Начать партию')}</span></button>`}</div>`;
   fitEars();
 };
-// Выбор меняется на месте, без перестройки экрана: рамка и заливка переходят плавно
-DO.pick = (k, v) => {
-  S.set[k] = k === 'clock' ? +v : v;
+// Цвет и часы меняются на месте, без перестройки экрана: заливка переходит плавно
+DO.side = () => {
+  const k = Object.keys({ w: 0, b: 0, r: 0 }), next = k[(k.indexOf(S.set.side) + 1) % 3];
+  S.set.side = next;
   save();
-  view.querySelectorAll(`[data-do^="pick:${k}:"]`).forEach(b => b.setAttribute('aria-checked', b.dataset.do === `pick:${k}:${v}`));
-  view.querySelectorAll(`.about [data-for^="${k}:"]`).forEach(e => e.classList.toggle('on', e.dataset.for === `${k}:${v}`));
-  if ($('#deal')) $('#deal').textContent = deal();
+  $('.vs').dataset.side = next;
+  const e = $('[data-do=side] span'); // сам элемент остаётся: за его шириной следит Dock.fit
+  e.textContent = SIDES[S.set.side];
+  e.setAttribute('aria-label', `${T('Ваш цвет')}: ${SIDES[S.set.side]}`);
 };
+function setClock(i) {
+  S.set.clock = i;
+  save();
+  const [m] = TIMES[i], old = $('.clock'), next = old.cloneNode(false);
+  next.innerHTML = clocks();
+  old.querySelectorAll('.mins button').forEach(b => b.setAttribute('aria-checked', b.dataset.do === `minutes:${m}`));
+  old.querySelector('small').textContent = next.querySelector('small').textContent;
+  old.querySelector('.plus').style.visibility = m ? '' : 'hidden';
+  if (m) old.querySelector('.plus span').textContent = next.querySelector('.plus span').textContent;
+}
+DO.minutes = m => setClock(clockAt(+m, $('[data-plus]').checked));
 DO.mode = k => { S.set.duo = k === 'duo'; save(); swap(); };
 SCREENS.drills = () => {
   view.innerHTML = `${topbar(T('Учебные эндшпили'))}<p class="note">${T('Соперник играет в полную силу.')}</p><section class="list">${DRILLS.map(d => line('drill:' + d.id, mini(d.piece.toUpperCase()), d.name, d.draw ? T('Цель: ничья') : T('Цель: победа'), ic(drilled(d.id) ? 'check' : 'next'))).join('')}</section>`;
@@ -462,7 +484,7 @@ SCREENS.game = g => {
   <div class="arena${S.set.live && !g.duo ? ` calls${g.clock ? '' : ' low'}` : ''}"><div id="b"></div></div>
   <div class="side"><div class="seat" id="seat2"></div><span class="ck" id="ck2" hidden></span></div></div>
   <div class="talk"><div class="coach" id="coach" aria-live="polite"></div></div>
-  <div class="tools icons">${icon('turn', 'rotate', T('Повернуть доску'), T('Доска'))}${S.set.undo ? icon('undo', 'undo', T('Вернуть ход'), T('Вернуть')) + icon('redo', 'redo', T('Повторить ход'), T('Повторить#ход')) : ''}${g.duo ? icon('draw', 'scale', T('Ничья'), T('Ничья')) : icon('help', 'bulb', T('Спросить тренера'), T('Совет'))}${icon('menu', 'menu', T('Меню партии'), T('Меню'))}</div>`;
+  <div class="tools icons">${S.set.undo ? icon('undo', 'undo', T('Вернуть ход'), T('Вернуть')) + icon('redo', 'redo', T('Повторить ход'), T('Повторить#ход')) : ''}${g.duo ? icon('draw', 'scale', T('Ничья'), T('Ничья')) : icon('help', 'bulb', T('Спросить тренера'), T('Совет'))}${icon('menu', 'menu', T('Меню партии'), T('Меню'))}</div>`;
   Dock.fit($('.tools'));
   g.board = new Board($('#b'), (m, dragged) => {
     if (G !== g || g.end || (!g.duo && cur(g).t !== g.side)) return;
@@ -475,6 +497,8 @@ SCREENS.game = g => {
   leave = () => { clearInterval(timer); if (!g.over && g.moves.length) keep(g); else if (S.current && !S.current.moves.length) { S.current = null; save(); } G = null; Engine.cancel(); if (window.Phone) Phone.keepOn(false); };
   faceTo(g);
   drawGame(g);
+  const eye = new ResizeObserver(list => list.forEach(x => fitSeat(x.target)));
+  ['#seat1', '#seat2'].forEach(id => eye.observe($(id)));
   pump(g);
 };
 
@@ -523,6 +547,19 @@ function stopGame(g, end) {
   pump(g);
 }
 
+// Длинное имя рядом с часами мельче, чтобы осталось место рейтингу. Не хватает и так: рейтинг уступает место слову «думает», а потом и само слово, тогда мигает имя
+function fitSeat(e) {
+  const row = e.querySelector('.who div'), [b, elo, think] = row.children, room = row.clientWidth - 1, wide = x => (x && !x.hidden ? x.getBoundingClientRect().width + 8 : 0);
+  row.style.removeProperty('--name'); elo.hidden = false; if (think) think.style.display = ''; b.classList.remove('muse');
+  const name = wide(b) - 8, put = rest => { const k = Math.min(1, (room - rest) / name); if (k >= 0.78 || !rest) row.style.setProperty('--name', k.toFixed(3)); return k >= 0.78; };
+  if (room < 1 || name + wide(elo) + wide(think) <= room) return;
+  const said = wide(think);
+  if (put(wide(elo) + said)) return;
+  elo.hidden = true;
+  if (put(said)) return;
+  if (said) { think.style.display = 'none'; b.classList.add('muse'); }
+  put(0);
+}
 // Кто сидит за этим цветом: имя, рейтинг, взятые фигуры
 function seat(g, c) {
   const b = botBy(g.bot), [name, elo] = g.duo ? [c === 'w' ? T('Белые') : T('Чёрные'), ''] : c === g.side ? [T('Вы'), power(S)] : [b.name, g.foe ? power({ elo: g.foe }) : ''];
@@ -565,7 +602,7 @@ function drawGame(g, anim) {
   // Строку игрока меняем, только когда в ней что-то новое: иначе «думает» мигало бы с начала
   for (const [id, c] of [['#seat1', C.other(low)], ['#seat2', low]]) {
     const e = $(id), html = seat(g, c);
-    if (e.now !== html) e.innerHTML = e.now = html;
+    if (e.now !== html) { e.innerHTML = e.now = html; fitSeat(e); }
   }
   const can = (k, on) => { const b = $(`.tools [data-do=${k}]`); if (b) b.disabled = !on; };
   can('undo', n && !g.clock && !g.over);
@@ -596,6 +633,11 @@ function judge(g, i) {
   const pos = g.pos[i], move = g.ply[i], a = g.evals[i], b = g.evals[i + 1], mine = pos.t === g.side;
   const book = g.base === C.START && g.keys.slice(1, i + 2).every(inBook);
   const cls = g.cls[i] = Coach.classify({ pos, move, prev: g.ply[i - 1], a, b, book });
+  // Соперник отзывается на Ваш ход. В учебных эндшпилях и когда времени мало, молчит
+  if (S.set.quips && mine && !g.duo && !g.drill && !g.end && i === g.moves.length - 1 && !(g.clock && Math.min(g.clock.w, g.clock.b) < 20000)) {
+    const kind = Quips.topic({ cls, check: C.inCheck(g.pos[i + 1]), took: move.cap && !/p/i.test(move.cap), live: S.set.live }), text = kind && Quips.pick(g, i, kind, S.heard);
+    if (text) Quips.later(text, S.set.live && Marks.LOUD[cls] ? Marks.time(cls) / pace(g, cls) : 0, () => G === g && !g.end);
+  }
   if (S.set.live && !g.duo && i === g.moves.length - 1) {
     let text = Coach.explain({ pos, move, a, b, cls, mine, secret: !mine }), name = '';
     if (cls === 'book') for (let k = i + 1; k > 0 && !name; k--) name = BOOK.names[BOOK.book[g.keys[k]]] || '';
@@ -657,6 +699,7 @@ function moved(g, text) {
   faceTo(g);
   tell(g, g.duo ? turnText(g) : text);
   g.arrows = null;
+  Quips.hide();
   Marks.stop(g.board);
   keep(g);
   drawGame(g);
@@ -725,7 +768,7 @@ DO.menu = () => {
   const row = (k, i, t, d) => `<button data-pick="${k}">${sign(i)}<span><b>${t}</b><small>${d}</small></span></button>`;
   const lost = !g.duo ? T('Партия закончится поражением') : cur(g).t === 'w' ? T('Белые проиграют') : T('Чёрные проиграют');
   ask(`<h2>${g.end ? T('Партия закончена') : T('Партия на паузе')}</h2><p>${g.end ? T('Готовлю разбор.') : !n ? T('Ходов ещё не было.') : g.clock ? T('Ходы сохранены, часы стоят.') : T('Ходы сохранены.')}</p>
-    <div class="list">${row('settings', 'gear', T('Настройки'), T('Доска, фигуры, звук'))}${row('home', 'home', T('На главную'), n ? T('Партия сохранится') : T('Сохранять пока нечего'))}${g.end ? '' : row('resign', 'flag', T('Сдаться'), lost)}</div>
+    <div class="list">${row('turn', 'rotate', T('Повернуть доску'), T('Другая сторона окажется снизу'))}${row('settings', 'gear', T('Настройки'), T('Доска, фигуры, звук'))}${row('home', 'home', T('На главную'), n ? T('Партия сохранится') : T('Сохранять пока нечего'))}${g.end ? '' : row('resign', 'flag', T('Сдаться'), lost)}</div>
     <button class="btn wide" data-pick="">${T('Продолжить')}</button>`, k => (k === 'home' ? go('play') : k && DO[k]()), 'asks menu still');
 };
 DO.resign = () => {
@@ -742,7 +785,7 @@ DO.draw = () => {
   sheet.classList.add('still');
 };
 // Ручной поворот отключает автоматический
-DO.turn = () => { G.still = true; G.flip = !G.flip; Marks.stop(G.board); drawGame(G); };
+DO.turn = () => { Quips.hide(); G.still = true; G.flip = !G.flip; Marks.stop(G.board); drawGame(G); };
 
 const review = r => Coach.review(C.parse(r.base), r.moves, r.evals, k => r.base === C.START && inBook(k));
 
@@ -769,6 +812,7 @@ function finish(g) {
     if (own >= 10) { count('acc', r.acc, true); if (!r.count.blunder) count('clean'); }
   } else if (isReal(rec)) rating.note = T('Меньше пяти ходов: в рейтинг и задания не идёт.');
   rating.xp = S.xp - had;
+  if (S.set.quips && serious && g.end.win) rating.word = Quips.last(g, won, S.heard);
   saveGames();
   drawGame(g);
   // Закрыв окно, партию можно рассмотреть, и те же кнопки появляются внизу экрана
@@ -786,11 +830,11 @@ function finish(g) {
 }
 
 // Итог партии: сценку сверху рисует final.js. «Вдвоём» выигравший показан как свой
-function resultCard(rec, { elo, diff, note, xp }) {
+function resultCard(rec, { elo, diff, note, xp, word }) {
   const kind = rec.bot === 'duo' ? (rec.win ? 'w' : 'd') : outcome(rec)[1], own = (rec.bot === 'duo' && rec.win) || rec.side;
   const cell = (name, v, more = '') => `<div><dt>${name}</dt><dd>${v}${more}</dd></div>`;
   const cells = rec.acc === null ? '' : cell(T('Точность'), rec.acc + '%') + (elo ? cell(T('Эло'), elo, diff ? `<em class="${diff < 0 ? 'less' : ''}">${diff < 0 ? '−' : '+'}${Math.abs(diff)}</em>` : '') : '') + cell(T('Ходов'), Math.ceil(rec.moves.length / 2));
-  return `${Final.html(kind, own, rec.why === 'время вышло')}<h2>${outcome(rec)[0]}</h2><p>${T(rec.why)[0].toUpperCase() + T(rec.why).slice(1)}${xp ? ` <em>${T('+{n} опыта', { n: xp })}</em>` : ''}</p>${cells && `<dl>${cells}</dl>`}${note ? `<p class="note">${note}</p>` : ''}`;
+  return `${Final.html(kind, own, rec.why === 'время вышло')}<h2>${outcome(rec)[0]}</h2><p>${T(rec.why)[0].toUpperCase() + T(rec.why).slice(1)}${xp ? ` <em>${T('+{n} опыта', { n: xp })}</em>` : ''}</p>${word ? `<div class="lastword">${ava(botBy(rec.bot))}<q>${esc(word)}</q></div>` : ''}${cells && `<dl>${cells}</dl>`}${note ? `<p class="note">${note}</p>` : ''}`;
 }
 
 // ── Отчёты ───────────────────────────────────────────────
@@ -1325,10 +1369,10 @@ SCREENS.settings = () => {
     board: () => sample()
       + part(T('Фигуры'), `<div class="opt"><div class="sets" role="radiogroup" aria-label="${T('Вид фигур')}">${Pieces.SETS.map(([n], i) => radio('pieces', i, `<span class="trio">${['k', 'n', 'K', 'N'].map(x => Pieces.svg(x, i)).join('')}</span>${T(n)}`)).join('')}</div></div>`)
       + part(T('На доске'), sw('hints', T('Куда может пойти фигура')) + sw('last', T('Последний ход')) + sw('chk', T('Шах королю')) + sw('coords', T('Буквы и цифры')) + sw('taken', T('Взятые фигуры')))
-      + part(T('Во время партии'), sw('live', T('Оценки ходов и слова тренера')) + sw('bar', T('Шкала перевеса над доской')) + sw('undo', T('Кнопки «вернуть» и «повторить»'))
+      + part(T('Во время партии'), sw('live', T('Оценки ходов и слова тренера')) + sw('quips', T('Реплики соперника')) + sw('bar', T('Шкала перевеса над доской')) + sw('undo', T('Кнопки «вернуть» и «повторить»'))
         + `<div class="opt"><h3>${T('Вдвоём: поворот фигур')}</h3><div class="spin"><div role="radiogroup" aria-label="${T('Вдвоём: поворот фигур')}">${[[4, T('К своему игроку')], [0, T('Без поворота')], [1, T('К тому, кто ходит')], [2, T('К тому, кто ходит, сразу')], [3, T('Вся доска')]].map(([i, t]) => radio('faces', i, t, 'dotted')).join('')}</div>${demo([...'pqn'].map((x, i) => cell(x, i % 2 ? '' : 'on')).join('') + cell() + cell('', 'on') + cell() + [...'PQN'].map((x, i) => cell(x, i % 2 ? '' : 'on')).join(''), 'three spin-' + s.faces)}</div></div>`)
       + part(T('Звук и движение'), sw('sound', T('Звуки')) + sw('vibro', T('Вибрация')) + sw('anim', T('Анимации'))),
-    themes: () => `${sw('icon', T('Иконка приложения как тема'), `<span class="tile" style="background:${Themes.icon(s.theme)[0]};--tw:${Themes.icon(s.theme)[1]}">${Pieces.svg('N', 0)}</span>`)}<p class="note">${T('Иконка сменится, когда Вы выйдете из приложения. Если ярлык пропадёт с рабочего стола, добавьте его снова из списка приложений.')}</p><div class="skins" role="radiogroup" aria-label="${T('Темы')}">${Themes.LIST.map(([n], i) => radio('theme', i, `<span class="five">${[...'rnqkRNQK'].map((x, k) => cell(x, ((k >> 2) + k) % 2 ? '' : 'on')).join('')}</span><small>${T(n)}${s.theme === i ? ic('check') : ''}</small>`, 'skin', `aria-label="${T(n)}" style="${Themes.css(i)}"`)).join('')}</div>`,
+    themes: () => `${sw('icon', T('Иконка приложения как тема'), `<span class="tile" style="background:${Themes.icon(s.theme)[0]};--tw:${Themes.icon(s.theme)[1]}">${Pieces.svg('N', 0)}</span>`)}<p class="note">${T('Иконка сменится, когда Вы выйдете из приложения. Если ярлык пропадёт с рабочего стола, добавьте его снова из списка приложений.')}</p><div class="skins" role="radiogroup" aria-label="${T('Темы')}">${Themes.LIST.map(([n], i) => radio('theme', i, `<span class="five">${[...'rnqkRNQK'].map((x, k) => cell(x, ((k >> 2) + k) % 2 ? '' : 'on')).join('')}</span><small>${T(n)}${s.theme === i ? ic('check') : ''}</small>`, 'skin', `aria-label="${T(n)}" style="${Themes.skin(i)}"`)).join('')}</div>`,
     more: () => `${Lang.row()}${sw('remind', T('Звать поиграть каждый день'))}
       <div class="opt sw"><span>${T('Когда')}</span><div>${T('с {a} до {b}', { a: hours('from', 6, 20), b: hours('to', 8, 23) })}</div></div>
       <div class="opt sw"><span>${T('Сколько раз в день')}</span><select data-set="times" aria-label="${T('Сколько раз в день')}">${[1, 2, 3].map(n => `<option ${s.times === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -1341,6 +1385,7 @@ SCREENS.settings = () => {
   fitEars();
 };
 document.addEventListener('change', e => {
+  if ('plus' in e.target.dataset) return setClock(clockAt(TIMES[S.set.clock][0], e.target.checked));
   const k = e.target.dataset.set, s = S.set;
   if (!k) return;
   s[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value;
@@ -1362,7 +1407,7 @@ function applySettings() {
   root.toggle('coords', S.set.coords);
   root.toggle('calm', calm.matches);
   if (window.Phone) Phone.theme(parseInt(Themes.colors(theme).bg.slice(1), 16), !!Themes.LIST[theme]?.[7]);
-  if (window.Phone) Phone.icon(icon && Themes.LIST[theme] ? theme : 0);
+  if (window.Phone) Phone.icon(icon ? Themes.door(theme) : 0);
   window.Phone?.lang?.(I18N.lang);
   if (window.Phone) Phone.schedule(JSON.stringify({ on, from, to, times }));
 }

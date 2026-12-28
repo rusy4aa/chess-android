@@ -14,7 +14,7 @@ async page => {
     const pgn = Logic.parsePgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1');
     const moves = pgn.moves, evals = [...moves, 0].map(() => ({ v: 0, best: 'e2e4' }));
     S.games = [{ id: Date.now(), bot: 'lada', side: 'w', base: C.START, moves, evals, win: 'b', why: 'мат', acc: null }];
-    S.xp = 345; S.elo = 910; S.hist = [800, 910]; S.set.theme = 8; S.set.pieces = 2; S.set.coords = true;
+    S.xp = 345; S.elo = 910; S.hist = [800, 910]; S.set.theme = 18; S.set.pieces = 2; S.set.coords = true;
     begin({ bot: 'lada', side: 'w', base: C.START }); await myTurn(G); G.board.onMove(C.find(cur(G), 'e2e4')); await myTurn(G);
     saveGames(); await upgrade(); applySettings(); save(); go('settings');
   });
@@ -40,7 +40,7 @@ async page => {
   // Восстановление, потом перезапуск
   await give(text); await pick(1);
   ok('всё вернулось', !diff(was, await snap()).length, diff(was, await snap()));
-  ok('тема и набор применились', await p.evaluate(() => S.set.theme === 8 && S.set.pieces === 2 && document.documentElement.classList.contains('coords')));
+  ok('тема и набор применились', await p.evaluate(() => S.set.theme === 18 && S.set.pieces === 2 && document.documentElement.classList.contains('coords')));
   await p.reload(); await ready();
   ok('после перезапуска всё на месте', !diff(was, await snap()).length, diff(was, await snap()));
 

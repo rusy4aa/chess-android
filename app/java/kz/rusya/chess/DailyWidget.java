@@ -90,7 +90,7 @@ public class DailyWidget extends AppWidgetProvider {
         int in = CELL / 10;
         for (int i = 0; i < 64; i++) {
             int at = flip ? 63 - i : i, x = at % 8 * CELL, y = at / 8 * CELL;
-            cell.setColor((at % 8 + at / 8) % 2 == 0 ? 0xFFDCC3A8 : 0xFF96605A);
+            cell.setColor((at % 8 + at / 8) % 2 == 0 ? 0xFFB9BEC3 : 0xFF69737D);
             k.drawRect(x, y, x + CELL, y + CELL, cell);
             char p = cells.charAt(i);
             if (p == '.') continue;

@@ -119,9 +119,9 @@ test('испорченная запись: целое остаётся, него
 });
 test('новое оформление: доска из 2.0 переходит в похожую тему, более старые номера сбрасываются', () => {
   const s = L.newLook({ theme: 2, board: 4, pieces: 2, live: false, sound: false });
-  deep(s, { theme: 0, pieces: 0, live: true, bar: false, sound: false, look: 3 });
+  deep(s, { theme: 1, pieces: 0, live: true, bar: false, sound: false, look: 3 });
   const T = require('../app/assets/themes.js'), to = (theme, board) => T.LIST[L.newLook({ look: 2, theme, board, live: false }).theme][0];
-  deep([to(0, 0), to(1, 0), to(1, 1), to(0, 2), to(0, 3), to(0, 4), to(0, 5), to(0, 99)], ['Палисандр', 'Уголь', 'Песок', 'Палисандр', 'Сад', 'Песок', 'Полночь', 'Палисандр']);
+  deep([to(0, 0), to(1, 0), to(1, 1), to(0, 2), to(0, 3), to(0, 4), to(0, 5), to(0, 99)], ['Уголь', 'Уголь', 'Шалфей', 'Уголь', 'Шалфей', 'Шалфей', 'Полночь', 'Уголь']);
   eq(L.newLook({ look: 2, theme: 0, board: 0, live: false }).live, false);
   const own = { look: 3, theme: 1, live: false };
   eq(L.newLook(own), own);
@@ -134,18 +134,20 @@ test('новое оформление: доска из 2.0 переходит в
 test('темы: текст читается на фоне каждой палитры', () => {
   const T = require('../app/assets/themes.js'), lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  T.LIST.forEach(([name], i) => { const c = T.colors(i); for (const k of ['ink', 'soft', 'mark', 'ok', 'bad']) if (ratio(c[k], c.bg) < 4.5) throw new Error(`${name}: ${k} ${ratio(c[k], c.bg).toFixed(2)}`); });
-  eq(T.css(99), T.css(0));
+  T.LIST.forEach(([name], i) => { const c = T.colors(i); for (const k of ['ink', 'soft', 'mark', 'ok', 'bad']) if (ratio(c[k], c.bg) < 4.5) throw new Error(`${name}: ${k} ${ratio(c[k], c.bg).toFixed(2)}`); if (ratio(c.on, c.go) < 4.5) throw new Error(`${name}: надпись на кнопке ${ratio(c.on, c.go).toFixed(2)}`); });
+  eq(T.css(99), T.css(T.BASE));
   // Своя иконка у каждой темы: конь виден на плитке, вход в манифесте есть, включён ровно один
   const xml = require('fs').readFileSync(__dirname + '/../app/AndroidManifest.xml', 'utf8');
   T.LIST.forEach(([name], i) => { const [tile, knight] = T.icon(i); if (ratio(tile, knight) < 3) throw new Error(`${name}: иконка ${ratio(tile, knight).toFixed(2)}`); ok(xml.includes(`"${i ? '.Icon' + i : '.MainActivity'}"`) && xml.includes(`"@mipmap/ic_${i}">`), name); });
   // Входы убранных тем остаются: если стоял такой, без него приложение пропало бы из списка
-  eq(xml.match(/<activity-alias/g).length, 16);
-  for (let i = 0; i < 16; i++) ok(T.LIST[T.near(i)], `тема ${i}`);
-  deep([T.near(4), T.near(3), T.near(99), T.near(undefined)], [4, 4, 0, 0]);
+  eq(xml.match(/<activity-alias/g).length, 23);
+  for (let i = 0; i < 23; i++) ok(T.LIST[T.near(i)], `тема ${i}`);
+  deep([T.near(0), T.near(4), T.near(8), T.near(16), T.near(99), T.near(undefined)], [1, 16, 18, 16, 1, 1]);
   eq(xml.match(/android:enabled="true"/g).length, 1);
+  // Основная тема держит первый вход: он включён с установки, и ярлык не меняется
+  deep([1, 16, 0, 99].map(T.door), [0, 16, 0, 0]);
   const live = Object.keys(T.LIST);
-  eq(live.length, 6);
+  eq(live.length, 9);
   eq(new Set(live.map(i => T.icon(i).join())).size, live.length);
 });
 test('PGN: апострофы, кавычки и пустые заголовки', () => {

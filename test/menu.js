@@ -11,7 +11,7 @@ async page => {
   const move = async () => { await p.evaluate(() => G.board.onMove(C.find(cur(G), 'e2e4'))); await p.waitForFunction(() => G.moves.length === 2 && !G.busy); };
 
   await start();
-  is('верх свободен', await p.evaluate(() => [!!view.querySelector('.bar'), [...view.querySelectorAll('.tools button')].map(b => b.dataset.do)]), [false, ['turn', 'undo', 'redo', 'help', 'menu']]);
+  is('верх свободен', await p.evaluate(() => [!!view.querySelector('.bar'), [...view.querySelectorAll('.tools button')].map(b => b.dataset.do)]), [false, ['undo', 'redo', 'help', 'menu']]);
   is('«Назад» открыла меню', [await back(), await see()], [true, ['game', true, 0, -1]]);
   is('«Назад» закрыла меню', [await back(), await see()], [true, ['game', false, 0, -1]]);
   // Настройки до первого хода возвращают в ту же партию, а выход её не оставляет
@@ -25,6 +25,8 @@ async page => {
   await p.waitForTimeout(1200); is('в меню часы стоят', await clock(), was);
   await pick(''); await p.waitForTimeout(700);
   const ran = was - await clock(); is('после меню часы идут без скачка', ran > 300 && ran < 1600, true);
+  // Поворот доски живёт в меню: меню закрылось, партия та же, второй раз возвращает как было
+  for (const flip of [true, false]) { await back(); await pick('turn'); is('поворот доски', await p.evaluate(() => [G.flip, G.board.s.flip, sheet.hidden, G.moves.length]), [flip, flip, true, 2]); }
   await back(); await pick('settings'); await back(); is('вернулись из настроек', await see(), ['game', false, 2, 2]);
   await back(); await pick('home'); is('на главной партия сохранена', await see(), ['play', false, -1, 2]);
   is('с главной «Назад» закрывает игру', await back(), false);

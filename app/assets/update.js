@@ -11,19 +11,18 @@ const Update = (() => {
   const found = () => good(S.upd.info);
   const lines = f => (Array.isArray(f[I18N.lang]) ? f[I18N.lang] : []).slice(0, 3).map(t => `<li>${ic('check')}<span>${esc(t)}</span></li>`).join('');
   function show() {
-    const f = found(), [bg, tw] = Themes.icon(S.set.icon ? S.set.theme : 0);
+    const f = found(), [bg, tw] = Themes.icon(S.set.icon ? S.set.theme : Themes.BASE);
     if (!f) return;
-    ask(`<div class="emblem" aria-hidden="true"><span class="tile" style="background:${bg};--tw:${tw}">${Pieces.svg('N', 0)}</span><b>${f.v}</b></div><h2>${T('Вышла новая версия')}</h2><p>${T('У Вас {a}, можно поставить {b}', { a: VERSION, b: f.v })}</p>
+    ask(`<div class="newver" aria-hidden="true"><span class="tile" style="background:${bg};--tw:${tw}">${Pieces.svg('N', 0)}</span><b>${f.v}</b></div><h2>${T('Вышла новая версия')}</h2><p>${T('У Вас {a}, можно поставить {b}', { a: VERSION, b: f.v })}</p>
       ${lines(f) && `<ul>${lines(f)}</ul>`}<div class="row"><button class="btn ghost" data-pick="">${T('Позже')}</button><button class="btn" data-pick="1">${T('Обновить')}</button></div>
       <small>${T('Откроется страница загрузки. Партии и рейтинг сохранятся.')}</small>`, v => v && DO.update(), 'asks update');
-    sheet.querySelector('.panel').scrollTop = 0; // на низком экране фокус на кнопке прокрутил бы заголовок
     if (!calm.matches) shine(sheet.querySelector('.panel'));
   }
   // «Бриллиант» из партии: грани собираются в алмаз, он вспыхивает, и на его месте встаёт значок игры с номером версии.
   // Текст и кнопки доступны сразу. После анимации остаётся обычное окно, ничего не крутится
   const HIT = 1150, END = 4000;
   function shine(panel) {
-    const { gem, star, glow, rays, hit, seg, mix, outC, inOut, back, rnd } = Marks.kit, tile = panel.querySelector('.emblem .tile'), badge = panel.querySelector('.emblem b');
+    const { gem, star, glow, rays, hit, seg, mix, outC, inOut, back, rnd } = Marks.kit, tile = panel.querySelector('.newver .tile'), badge = panel.querySelector('.newver b');
     const box = panel.getBoundingClientRect(), k = panel.offsetWidth / box.width, at = tile.getBoundingClientRect(), W = panel.clientWidth, H = panel.clientHeight, d = Math.min(2, devicePixelRatio || 1);
     const side = at.width * k, x = (at.x - box.x) * k + side / 2, y = (at.y - box.y) * k + side / 2, R = side * 0.46, S = side * 0.62;
     if (!side) return; // на самом низком экране значка нет

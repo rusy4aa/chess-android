@@ -45,7 +45,7 @@ async page => {
     },
     async 'хранилище недоступно'() {
       const errors = [], p = await open(await fresh(null, () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('запрещено', 'SecurityError'); } }); }), errors);
-      return { ok: await p.evaluate(() => here === 'play' && !!document.querySelector('.rank .pc')), errors };
+      return { ok: await p.evaluate(() => here === 'play' && !!document.querySelector('.vs .pc')), errors };
     },
     async 'испорченные записи'() {
       const errors = [], res = {}, good = { id: 1, bot: 'lada', side: 'w', base: START, drill: null, moves: ['e2e4'], evals: [{ v: 1, best: 'e2e4' }, { v: 1, best: 'e7e5' }], win: '', why: 'ничья', acc: null };
@@ -93,7 +93,7 @@ async page => {
         g.board.onMove(C.find(cur(g), g.evals[g.moves.length].best)); await wait(60); await myTurn(g); DO.threat(); await wait(20); stopGame(g, { win: 'b', why: 'Вы сдались' }); await wait(1500); r.end = g.say;
         // Настройки посреди партии и назад
         closeSheet(); S.current = null; begin({ bot: 'lada', side: 'w', base: C.START }); await myTurn(G); G.board.onMove(C.find(cur(G), 'e2e4')); await wait(50); await myTurn(G); const moves = G.moves.join();
-        DO.settings(); DO.stab('themes'); DO.look('theme', 5); const path = [here]; onBack(); path.push(here); r.path = path; r.same = G && G.moves.join() === moves;
+        DO.settings(); DO.stab('themes'); DO.look('theme', 18); const path = [here]; onBack(); path.push(here); r.path = path; r.same = G && G.moves.join() === moves;
         return r;
       });
       return { ok: !/Считаю/.test(out.say) && out.legal && out.match && out.think && /закончена/.test(out.end) && out.same && out.path.join() === 'settings,game', out, errors };
@@ -115,7 +115,7 @@ async page => {
       const errors = [], p = await open(await fresh(), errors), out = await p.evaluate(async () => {
         const x = () => document.querySelector('.ears > i').getBoundingClientRect().x, from = x(); DO.mode('duo'); const mid = x(), [ride] = document.querySelector('.ears > i').getAnimations(); await ride?.finished; const to = x();
         for (let k = 0; k < 40; k++) { go(['settings', 'puzzles', 'play', 'lessons', 'reports'][k % 5]); if (k % 4 === 0) await wait(30); }
-        DO.settings(); for (let i = 0; i < 16; i++) DO.look('theme', i);
+        DO.settings(); for (let i = 0; i < 20; i++) DO.look('theme', i);
         // Проверки идут разом, и страница рисует медленно: ждём, пока снимки исчезнут, но не дольше пяти секунд
         const during = document.querySelectorAll('.melt').length; for (let k = 0; k < 100 && document.querySelector('.melt'); k++) await wait(50);
         return [!!ride && Math.abs(from - mid) < 2 && mid < to, during > 0, document.querySelectorAll('.melt').length, document.querySelectorAll('#b, #coach').length];
@@ -143,7 +143,7 @@ async page => {
     async 'обновление с 1.3'() {
       const errors = [], old = { xp: 640, elo: 912, moved: true, hist: [800, 912], days: { '2026-12-25': 40 }, set: { theme: 2, board: 5, pieces: 2, live: false, sound: false, clock: 3 } };
       const p = await open(await fresh({ 'chess.v1': JSON.stringify(old) }), errors), out = await p.evaluate(() => { save(); return [S.xp, S.elo, S.days, S.set, document.documentElement.className]; });
-      return { ok: out[0] === 640 && out[3].theme === 0 && out[3].live && !out[3].sound && out[3].clock === 3, out, errors };
+      return { ok: out[0] === 640 && out[3].theme === 1 && out[3].live && !out[3].sound && out[3].clock === 3, out, errors };
     },
   };
   const names = Object.keys(T), res = await Promise.all(names.map(n => T[n]().catch(e => ({ ok: false, crash: e.message.slice(0, 500) }))));

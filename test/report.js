@@ -36,5 +36,5 @@ async page => {
     await ctx.close();
     return { width, theme, ...out };
   };
-  return { errors, runs: await Promise.all([run(390, 0), run(320, 4), run(360, 8)]) };
+  return { errors, runs: await Promise.all([run(390, 1), run(320, 16), run(360, 18)]) };
 }
